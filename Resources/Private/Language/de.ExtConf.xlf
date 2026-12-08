@@ -19,9 +19,9 @@
         <source>x months in future: When creating a new recurring event this extension can create related day records for the next x months.</source>
         <target state="final">x Monate in Zukunft: Bei der Erstellung einer wiederkehrenden Veranstaltung kann events2 Tagesdatensätze für die nächsten x Monate erstellen.</target>
       </trans-unit>
-      <trans-unit id="defaultCountry">
+      <trans-unit id="defaultCountry" approved="yes">
         <source>Default country: ISO 3166-1 alpha-2 code (f.e. DE) of the country, which will be preselected for new locations in backend. Keep this field empty, if no country should be preselected.</source>
-        <target state="needs-translation">Default country: ISO 3166-1 alpha-2 code (f.e. DE) of the country, which will be preselected for new locations in backend. Keep this field empty, if no country should be preselected.</target>
+        <target state="final">Standardland: ISO 3166-1 alpha-2 Code (f.e. DE) des Landes, der für neue Standorte im Backend vorgewählt wird. Lassen Sie dieses Feld leer, wenn kein Land vorgewählt werden soll.</target>
       </trans-unit>
       <trans-unit id="xmlImportValidatorPath" approved="yes">
         <source>XML Import Validator Path (xsd): While Importing Events we will check the XML file against a XSD file. If you need some specials you can define your own file here.</source>
