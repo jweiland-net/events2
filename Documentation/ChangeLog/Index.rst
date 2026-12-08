@@ -7,6 +7,20 @@
 ChangeLog
 =========
 
+Version 12.0.3
+==============
+
+*   [BUGFIX] Add the date constraints in :php:`DayFactory::findNextDay()`
+    and :php:`DayFactory::findPreviousDay()` to the query. The detail view
+    without a valid timestamp, for example links of the Solr index with
+    `timestamp=0`, showed the earliest day of recurring events and events
+    with a duration instead of the next day.
+*   [BUGFIX] Use the PSR-14 events :php:`AfterSearchHasBeenExecutedEvent`
+    and :php:`BeforeDocumentsAreIndexedEvent` of EXT:solr. The hooks used
+    before were removed in EXT:solr 12, so search results of events had no
+    field `nextDay` and expired events stayed in the Solr index.
+    :php:`ResultsCommandHook` and :php:`IndexerHook` are removed.
+
 Version 12.0.2
 ==============
 
