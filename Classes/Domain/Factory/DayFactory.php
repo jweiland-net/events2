@@ -88,9 +88,11 @@ readonly class DayFactory
 
         $queryBuilder = $this->getQueryBuilder($query, $searchValues['event']);
 
-        $queryBuilder->expr()->gte(
-            'day.day_time',
-            $queryBuilder->createNamedParameter((int)$date->format('U'), Connection::PARAM_INT),
+        $queryBuilder->andWhere(
+            $queryBuilder->expr()->gte(
+                'day.day_time',
+                $queryBuilder->createNamedParameter((int)$date->format('U'), Connection::PARAM_INT),
+            ),
         );
 
         return $this->findDayByQueryBuilder($queryBuilder);
@@ -102,9 +104,11 @@ readonly class DayFactory
 
         $queryBuilder = $this->getQueryBuilder($query, $searchValues['event'], QueryInterface::ORDER_DESCENDING);
 
-        $queryBuilder->expr()->lte(
-            'day.day_time',
-            $queryBuilder->createNamedParameter((int)$date->format('U'), Connection::PARAM_INT),
+        $queryBuilder->andWhere(
+            $queryBuilder->expr()->lte(
+                'day.day_time',
+                $queryBuilder->createNamedParameter((int)$date->format('U'), Connection::PARAM_INT),
+            ),
         );
 
         return $this->findDayByQueryBuilder($queryBuilder);
@@ -168,6 +172,7 @@ readonly class DayFactory
     protected function findDayByQueryBuilder(QueryBuilder $queryBuilder): ?Day
     {
         $dayRecord = $queryBuilder
+            ->setMaxResults(1)
             ->executeQuery()
             ->fetchAssociative();
 

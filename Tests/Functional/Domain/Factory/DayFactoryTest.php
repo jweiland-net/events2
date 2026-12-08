@@ -162,6 +162,55 @@ class DayFactoryTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function findDayWithoutTimestampWillReturnNextFutureDay(): void
+    {
+        $this->insertEvent(
+            title: 'Next future match',
+            eventBegin: new \DateTimeImmutable('-10 days midnight'),
+            timeBegin: '07:30',
+            additionalFields: [
+                'event_type' => 'duration',
+                'event_end' => (int)(new \DateTimeImmutable('+10 days midnight'))->format('U'),
+            ],
+        );
+        $this->createDayRelations();
+
+        $expectedDate = new \DateTimeImmutable('today 07:30:00');
+        if ($expectedDate < new \DateTimeImmutable('now')) {
+            $expectedDate = $expectedDate->modify('+1 day');
+        }
+
+        $day = $this->subject->findDayByEventAndTimestamp(1, 0, $this->query);
+
+        self::assertSame(
+            (int)$expectedDate->format('U'),
+            $day->getDayTimeAsTimestamp(),
+        );
+    }
+
+    #[Test]
+    public function findDayWithoutTimestampWillReturnLatestPastDay(): void
+    {
+        $this->insertEvent(
+            title: 'Latest past match',
+            eventBegin: new \DateTimeImmutable('-10 days midnight'),
+            timeBegin: '07:30',
+            additionalFields: [
+                'event_type' => 'duration',
+                'event_end' => (int)(new \DateTimeImmutable('-5 days midnight'))->format('U'),
+            ],
+        );
+        $this->createDayRelations();
+
+        $day = $this->subject->findDayByEventAndTimestamp(1, 0, $this->query);
+
+        self::assertSame(
+            (int)(new \DateTimeImmutable('-5 days 07:30:00'))->format('U'),
+            $day->getDayTimeAsTimestamp(),
+        );
+    }
+
+    #[Test]
     public function findDayWithTimestampWillReturnDynamicDay(): void
     {
         $date = new \DateTimeImmutable('today 07:30:00');
