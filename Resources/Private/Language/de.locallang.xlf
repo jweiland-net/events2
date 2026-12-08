@@ -147,9 +147,9 @@
         <source>Attendance Mode</source>
         <target state="final">Durchführungsform</target>
       </trans-unit>
-      <trans-unit id="tx_events2_domain_model_event.attendance_mode.empty">
+      <trans-unit id="tx_events2_domain_model_event.attendance_mode.empty" approved="yes">
         <source>Not specified</source>
-        <target state="translated">Nicht festgelegt</target>
+        <target state="final">Nicht festgelegt</target>
       </trans-unit>
       <trans-unit id="tx_events2_domain_model_event.attendance_mode.in_person" approved="yes">
         <source>In-person (on-site)</source>
@@ -159,9 +159,9 @@
         <source>Online (virtual)</source>
         <target state="final">Online (virtuell)</target>
       </trans-unit>
-      <trans-unit id="tx_events2_domain_model_event.attendance_mode.hybrid">
+      <trans-unit id="tx_events2_domain_model_event.attendance_mode.hybrid" approved="yes">
         <source>Hybrid</source>
-        <target state="translated">Hybrid</target>
+        <target state="final">Hybrid</target>
       </trans-unit>
       <trans-unit id="tx_events2_domain_model_event.days" approved="yes">
         <source>Days</source>
@@ -391,9 +391,9 @@
         <source>Free entry</source>
         <target state="final">Freier Eintritt</target>
       </trans-unit>
-      <trans-unit id="pageBrowser">
+      <trans-unit id="pageBrowser" approved="yes">
         <source>Pagination</source>
-        <target state="needs-translation">Pagination</target>
+        <target state="final">Paginierung</target>
       </trans-unit>
       <trans-unit id="pageBrowser.first" approved="yes">
         <source>First</source>
@@ -491,13 +491,13 @@
         <source>required</source>
         <target state="final">erforderlich</target>
       </trans-unit>
-      <trans-unit id="requestNewLocation">
+      <trans-unit id="requestNewLocation" approved="yes">
         <source>Request a new location</source>
-        <target state="needs-translation">Request a new location</target>
+        <target state="final">Neuen Standort anfordern</target>
       </trans-unit>
-      <trans-unit id="requestNewLocation.title">
+      <trans-unit id="requestNewLocation.title" approved="yes">
         <source>Request a new event location</source>
-        <target state="needs-translation">Request a new event location</target>
+        <target state="final">Neuen Veranstaltungsort anfordern</target>
       </trans-unit>
       <trans-unit id="update" approved="yes">
         <source>Update</source>
@@ -527,29 +527,29 @@
         <source>You are not allowed to edit events that do not correspond to your assigned organizer.</source>
         <target state="final">Sie sind nicht berechtigt, Termine zu bearbeiten, die nicht Ihrem zugewiesenen Veranstalter entsprechen.</target>
       </trans-unit>
-      <trans-unit id="invalidModerationToken">
+      <trans-unit id="invalidModerationToken" approved="yes">
         <source>The activation link is invalid or the event does not exist anymore.</source>
-        <target state="needs-translation">The activation link is invalid or the event does not exist anymore.</target>
+        <target state="final">Der Aktivierungslink ist ungültig oder das Ereignis existiert nicht mehr.</target>
       </trans-unit>
-      <trans-unit id="confirmActivation.header">
+      <trans-unit id="confirmActivation.header" approved="yes">
         <source>Activate event</source>
-        <target state="needs-translation">Activate event</target>
+        <target state="final">Event aktivieren</target>
       </trans-unit>
-      <trans-unit id="confirmActivation.description">
+      <trans-unit id="confirmActivation.description" approved="yes">
         <source>Please check the event. It will be visible in frontend after the activation.</source>
-        <target state="needs-translation">Please check the event. It will be visible in frontend after the activation.</target>
+        <target state="final">Bitte überprüfen Sie das Ereignis, das nach der Aktivierung im Frontend sichtbar ist.</target>
       </trans-unit>
-      <trans-unit id="confirmActivation.submit">
+      <trans-unit id="confirmActivation.submit" approved="yes">
         <source>Activate event</source>
-        <target state="needs-translation">Activate event</target>
+        <target state="final">Event aktivieren</target>
       </trans-unit>
-      <trans-unit id="richText.openInNewTab">
+      <trans-unit id="richText.openInNewTab" approved="yes">
         <source>Open in a new tab</source>
-        <target state="needs-translation">Open in a new tab</target>
+        <target state="final">In neuem Tab öffnen</target>
       </trans-unit>
-      <trans-unit id="remainingLetters">
+      <trans-unit id="remainingLetters" approved="yes">
         <source>%s characters left</source>
-        <target state="needs-translation">%s characters left</target>
+        <target state="final">%s Zeichen: grün</target>
       </trans-unit>
       <trans-unit id="pageBrowser.first" approved="yes">
         <source>First</source>
