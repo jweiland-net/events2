@@ -25,8 +25,6 @@ use JWeiland\Events2\Hook\Form\PrefillCategoriesHook;
 use JWeiland\Events2\Hook\Form\PrefillForEditUsageHook;
 use JWeiland\Events2\Hook\Form\RemainingLettersHook;
 use JWeiland\Events2\Hook\Form\RichTextEditorHook;
-use JWeiland\Events2\Hook\Solr\IndexerHook;
-use JWeiland\Events2\Hook\Solr\ResultsCommandHook;
 use JWeiland\Events2\Routing\Aspect\PersistedHiddenAliasMapper;
 use JWeiland\Events2\Routing\Aspect\TimestampMapper;
 use JWeiland\Events2\Tca\Type\Time;
@@ -34,7 +32,6 @@ use Psr\Log\LogLevel;
 use TYPO3\CMS\Backend\Form\FormDataProvider\DatabaseRowInitializeNew;
 use TYPO3\CMS\Backend\Form\FormDataProvider\TcaSelectItems;
 use TYPO3\CMS\Core\Log\Writer\FileWriter;
-use TYPO3\CMS\Core\Utility\ExtensionManagementUtility;
 use TYPO3\CMS\Extbase\Utility\ExtensionUtility;
 
 ExtensionUtility::configurePlugin(
@@ -137,17 +134,6 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/form']['beforeRendering'][1762444
 
 $GLOBALS['TYPO3_CONF_VARS']['SYS']['routing']['aspects']['TimestampMapper'] = TimestampMapper::class;
 $GLOBALS['TYPO3_CONF_VARS']['SYS']['routing']['aspects']['PersistedHiddenAliasMapper'] = PersistedHiddenAliasMapper::class;
-
-if (ExtensionManagementUtility::isLoaded('solr')) {
-    // Remove non-current events from resultSet
-    // Add nextDay field to SearchResult object
-    $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['solr']['afterSearch']['events2_addNextDay']
-        = ResultsCommandHook::class;
-
-    // As we can't create a SQL Query with JOIN in Solr configuration, we have to remove invalid documents on our own
-    $GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['solr']['IndexQueueIndexer']['preAddModifyDocuments']['events2_removeInvalidDocs']
-        = IndexerHook::class;
-}
 
 // Prefill event_begin with the current Timestamp
 $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['formDataGroup']['tcaDatabaseRecord'][InitializeNewEventRecord::class] = [
