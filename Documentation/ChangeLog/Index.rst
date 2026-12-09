@@ -7,6 +7,14 @@
 ChangeLog
 =========
 
+Version 12.0.4
+==============
+
+*   [BUGFIX] Add an index to the column `path_segment` of table
+    `tx_events2_domain_model_event`. The TCA type `slug` adds no index, so
+    the uniqueness check of path segments and resolving the URL of an
+    event read the whole table. Please update the database schema.
+
 Version 12.0.3
 ==============
 
