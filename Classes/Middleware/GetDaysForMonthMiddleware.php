@@ -53,15 +53,15 @@ final readonly class GetDaysForMonthMiddleware implements MiddlewareInterface
         }
 
         $postData = json_decode($json, true);
-        if (!isset($postData['month'], $postData['year'], $postData['categories'], $postData['storagePages'])) {
+        if (!isset($postData['month'], $postData['year'], $postData['storagePages'])) {
             return new JsonResponse([
-                'error' => 'Request uncompleted. Missing month, year, categories or storagePages in request.',
+                'error' => 'Request uncompleted. Missing month, year or storagePages in request.',
             ], 400);
         }
 
         $month = MathUtility::forceIntegerInRange($postData['month'], 1, 12);
         $year = MathUtility::forceIntegerInRange($postData['year'], 1500, 2500);
-        $categories = GeneralUtility::intExplode(',', $postData['categories'], true);
+        $categories = GeneralUtility::intExplode(',', (string)($postData['categories'] ?? ''), true);
         $storagePages = GeneralUtility::intExplode(',', $postData['storagePages'], true);
 
         // Save a session for a selected month
