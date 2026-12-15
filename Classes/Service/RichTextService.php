@@ -105,7 +105,7 @@ readonly class RichTextService
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable($table);
         $queryBuilder->getRestrictions()->removeAll()->add(new DeletedRestriction());
 
-        $typeField = $this->tcaSchemaFactory->get($table)->getSubSchemaDivisorField()?->getName() ?? '';
+        $typeField = $this->getTypeField($table);
         $record = $queryBuilder
             ->select(...array_filter(['pid', $column, $typeField]))
             ->from($table)
@@ -120,6 +120,22 @@ readonly class RichTextService
         $record['recordType'] = $record[$typeField] ?? '';
 
         return $record;
+    }
+
+    /**
+     * Name of the column containing the record type. Empty, if the table has no types or the type is
+     * stored in a foreign table, which can not be read with the SELECT of the record.
+     */
+    private function getTypeField(string $table): string
+    {
+        $schema = $this->tcaSchemaFactory->get($table);
+        if (!$schema->supportsSubSchema()) {
+            return '';
+        }
+
+        $typeInformation = $schema->getSubSchemaTypeInformation();
+
+        return $typeInformation->isPointerToForeignFieldInForeignSchema() ? '' : $typeInformation->getFieldName();
     }
 
     private function getField(string $table, string $column): ?FieldTypeInterface
