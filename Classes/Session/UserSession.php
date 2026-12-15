@@ -11,55 +11,42 @@ declare(strict_types=1);
 
 namespace JWeiland\Events2\Session;
 
-use JWeiland\Events2\Traits\Typo3RequestTrait;
+use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Utility\MathUtility;
 use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
 
 /**
- * Methods to access the current FE User Session
+ * Stores the month and year selected in LiteCalendar in the session of the frontend user of the given request
  */
-class UserSession
+final readonly class UserSession
 {
-    use Typo3RequestTrait;
-
-    protected FrontendUserAuthentication $feUser;
-
-    public function __construct()
-    {
-        $this->feUser = $this->getFrontendUserAuthentication();
-    }
+    private const SESSION_KEY = 'events2MonthAndYearForCalendar';
 
     /**
-     * EID script saved selected month and year in the user session
-     * this method returns these values to set calendar to this date.
-     *
-     * @return array contains a month and a year OR an empty array
+     * @return array{month?: string, year?: string} Empty, if no month and year was stored before
      */
-    public function getMonthAndYear(): array
+    public function getMonthAndYear(ServerRequestInterface $request): array
     {
-        $monthAndYear = $this->feUser->getKey(
-            'ses',
-            'events2MonthAndYearForCalendar',
-        );
+        $monthAndYear = $this->getFrontendUser($request)?->getKey('ses', self::SESSION_KEY);
 
-        if (!is_array($monthAndYear)) {
-            $monthAndYear = [];
-        }
-
-        return $monthAndYear;
+        return is_array($monthAndYear) ? $monthAndYear : [];
     }
 
-    public function setMonthAndYear(int $month, int $year): void
+    public function setMonthAndYear(ServerRequestInterface $request, int $month, int $year): void
     {
-        $month = MathUtility::forceIntegerInRange($month, 1, 12);
-        $year = MathUtility::forceIntegerInRange($year, 1970);
-
-        $this->feUser->setAndSaveSessionData(
-            'events2MonthAndYearForCalendar',
+        $this->getFrontendUser($request)?->setAndSaveSessionData(
+            self::SESSION_KEY,
             [
-                'month' => str_pad((string)$month, 2, '0', STR_PAD_LEFT),
-                'year' => (string)$year,
+                'month' => str_pad((string)MathUtility::forceIntegerInRange($month, 1, 12), 2, '0', STR_PAD_LEFT),
+                'year' => (string)MathUtility::forceIntegerInRange($year, 1970),
             ],
         );
+    }
+
+    private function getFrontendUser(ServerRequestInterface $request): ?FrontendUserAuthentication
+    {
+        $frontendUser = $request->getAttribute('frontend.user');
+
+        return $frontendUser instanceof FrontendUserAuthentication ? $frontendUser : null;
     }
 }
