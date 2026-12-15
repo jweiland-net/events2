@@ -78,6 +78,43 @@ class DataHandlerTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function copyEventCreatesDayRecordsOfCopyOnce(): void
+    {
+        $eventUid = $this->insertEvent(
+            title: 'Concert',
+            eventBegin: new \DateTimeImmutable('tomorrow midnight'),
+        );
+        $this->createDayRelations(eventUids: [$eventUid]);
+        $numberOfDaysOfOriginal = $this->countDaysOfEvent($eventUid);
+
+        $GLOBALS['BE_USER'] = new BackendUserAuthentication();
+        $GLOBALS['BE_USER']->user['username'] = 'acceptanceTestSetup';
+        $GLOBALS['BE_USER']->user['admin'] = 1;
+        $GLOBALS['BE_USER']->user['uid'] = 1;
+        $GLOBALS['BE_USER']->workspace = 0;
+
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+        $dataHandler->start(
+            [],
+            [
+                'tx_events2_domain_model_event' => [
+                    $eventUid => [
+                        'copy' => Events2Constants::PAGE_STORAGE,
+                    ],
+                ],
+            ],
+        );
+        $dataHandler->process_cmdmap();
+
+        self::assertSame([], $dataHandler->errorLog);
+        $copiedEventUid = (int)($dataHandler->copyMappingArray['tx_events2_domain_model_event'][$eventUid] ?? 0);
+        self::assertGreaterThan($eventUid, $copiedEventUid);
+        self::assertSame(1, $numberOfDaysOfOriginal);
+        self::assertSame($numberOfDaysOfOriginal, $this->countDaysOfEvent($copiedEventUid));
+        self::assertSame($numberOfDaysOfOriginal, $this->countDaysOfEvent($eventUid));
+    }
+
+    #[Test]
     public function deleteEventByAdminWillRemoveDayRecords(): void
     {
         $GLOBALS['BE_USER'] = new BackendUserAuthentication();
@@ -193,5 +230,20 @@ class DataHandlerTest extends FunctionalTestCase
             0,
             $amountOfDeletedDays,
         );
+    }
+
+    private function countDaysOfEvent(int $eventUid): int
+    {
+        $queryBuilder = $this->getConnectionPool()->getQueryBuilderForTable('tx_events2_domain_model_day');
+        $queryBuilder->getRestrictions()->removeAll();
+
+        return (int)$queryBuilder
+            ->count('*')
+            ->from('tx_events2_domain_model_day')
+            ->where(
+                $queryBuilder->expr()->eq('event', $queryBuilder->createNamedParameter($eventUid, Connection::PARAM_INT)),
+            )
+            ->executeQuery()
+            ->fetchOne();
     }
 }
