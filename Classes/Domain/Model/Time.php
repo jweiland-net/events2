@@ -12,7 +12,7 @@ declare(strict_types=1);
 namespace JWeiland\Events2\Domain\Model;
 
 use JWeiland\Events2\Domain\Traits\Typo3PropertiesTrait;
-use TYPO3\CMS\Extbase\Annotation as Extbase;
+use TYPO3\CMS\Extbase\Attribute as Extbase;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 
 /**
@@ -22,19 +22,24 @@ class Time extends AbstractEntity
 {
     use Typo3PropertiesTrait;
 
+    /**
+     * Time in format HH:MM
+     */
+    private const TIME_PATTERN = '/(2[0-4]{1}|[0-1]{1}\d{1}):[0-5]{1}\d{1}/';
+
     protected string $weekday = '';
 
-    #[Extbase\Validate(['validator' => 'NotEmpty'])]
-    #[Extbase\Validate(['validator' => 'RegularExpression', 'options' => ['regularExpression' => '/(2[0-4]{1}|[0-1]{1}\d{1}):[0-5]{1}\d{1}/']])]
+    #[Extbase\Validate(validator: 'NotEmpty')]
+    #[Extbase\Validate(validator: 'RegularExpression', options: ['regularExpression' => self::TIME_PATTERN])]
     protected string $timeBegin = '';
 
-    #[Extbase\Validate(['validator' => 'RegularExpression', 'options' => ['regularExpression' => '/(2[0-4]{1}|[0-1]{1}\d{1}):[0-5]{1}\d{1}/']])]
+    #[Extbase\Validate(validator: 'RegularExpression', options: ['regularExpression' => self::TIME_PATTERN])]
     protected string $timeEntry = '';
 
-    #[Extbase\Validate(['validator' => 'RegularExpression', 'options' => ['regularExpression' => '/(2[0-4]{1}|[0-1]{1}\d{1}):[0-5]{1}\d{1}/']])]
+    #[Extbase\Validate(validator: 'RegularExpression', options: ['regularExpression' => self::TIME_PATTERN])]
     protected string $duration = '';
 
-    #[Extbase\Validate(['validator' => 'RegularExpression', 'options' => ['regularExpression' => '/(2[0-4]{1}|[0-1]{1}\d{1}):[0-5]{1}\d{1}/']])]
+    #[Extbase\Validate(validator: 'RegularExpression', options: ['regularExpression' => self::TIME_PATTERN])]
     protected string $timeEnd = '';
 
     /*

@@ -20,7 +20,7 @@ use Symfony\Component\Mime\Address;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
 use TYPO3\CMS\Core\Mail\MailerInterface;
 use TYPO3\CMS\Core\Mail\MailMessage;
-use TYPO3\CMS\Extbase\Annotation as Extbase;
+use TYPO3\CMS\Extbase\Attribute as Extbase;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 use TYPO3\CMS\Frontend\Controller\ErrorController;
 
@@ -81,8 +81,7 @@ class ManagementController extends AbstractController
      * automatically. So the activation link of the mail shows this summary
      * of the event only. Its form activates the event via POST.
      */
-    #[Extbase\IgnoreValidation(['value' => 'event'])]
-    public function confirmActivationAction(Event $event): ResponseInterface
+    public function confirmActivationAction(#[Extbase\IgnoreValidation] Event $event): ResponseInterface
     {
         $this->postProcessAndAssignFluidVariables([
             'event' => $event,
