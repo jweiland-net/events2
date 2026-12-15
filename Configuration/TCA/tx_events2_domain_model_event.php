@@ -35,7 +35,6 @@ return [
             'endtime' => 'endtime',
             'fe_group' => 'fe_group',
         ],
-        'searchFields' => 'title,teaser,event_begin,event_end,detail_information,',
     ],
     'types' => [
         'single' => [
@@ -151,6 +150,7 @@ return [
             'label' => 'LLL:EXT:events2/Resources/Private/Language/locallang_db.xlf:tx_events2_domain_model_event.path_segment',
             'displayCond' => 'VERSION:IS:false',
             'config' => [
+                'searchable' => false,
                 'type' => 'slug',
                 'size' => 50,
                 'generatorOptions' => [
@@ -475,6 +475,7 @@ return [
             'l10n_mode' => 'exclude',
             'label' => 'LLL:EXT:events2/Resources/Private/Language/locallang_db.xlf:tx_events2_domain_model_event.recurring_end',
             'config' => [
+                'searchable' => false,
                 'type' => 'datetime',
                 'format' => 'date',
                 'default' => 0,

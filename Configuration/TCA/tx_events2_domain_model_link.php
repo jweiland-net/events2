@@ -26,7 +26,6 @@ return [
             'starttime' => 'starttime',
             'endtime' => 'endtime',
         ],
-        'searchFields' => 'title',
         'typeicon_classes' => [
             'default' => 'ext-events2-record-link',
         ],
@@ -70,6 +69,7 @@ return [
             'exclude' => true,
             'label' => 'LLL:EXT:events2/Resources/Private/Language/locallang_db.xlf:tx_events2_domain_model_link.link',
             'config' => [
+                'searchable' => false,
                 'type' => 'link',
                 'size' => 50,
                 'max' => 1024,
