@@ -28,6 +28,7 @@
 		"source": "https://github.com/jweiland-net/events2"
 	},
 	"require": {
+		"php": "^8.2",
 		"ext-dom": "*",
 		"ext-libxml": "*",
 		"typo3/cms-core": "^14.3",
@@ -74,7 +75,11 @@
 	},
 	"extra": {
 		"typo3/cms": {
+			"Package": {
+				"providesPackages": {}
+			},
 			"extension-key": "events2",
+			"version": "12.0.4",
 			"web-dir": ".Build/web"
 		}
 	}
