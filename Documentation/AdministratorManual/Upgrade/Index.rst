@@ -77,6 +77,16 @@ adapt the calls:
     :php:`getAbsoluteUrl()` and :php:`getUrlFromParameter()` get the
     request as additional argument.
 
+..  _upgrade-13-0-0-ical:
+
+iCal export works with the given request
+----------------------------------------
+
+:php:`JWeiland\Events2\Helper\ICalendarHelper::buildICalExport()` needs the
+current request as second argument now. The site URL of `PRODID` is read
+from this request instead of :php:`GeneralUtility::getIndpEnv()`. If you
+call the method in your own code, pass the request.
+
 ..  _upgrade-12-0-1:
 
 Update to version 12.0.1
