@@ -18,6 +18,10 @@ use JWeiland\Events2\Tests\Functional\Events2Constants;
 use JWeiland\Events2\Utility\DateTimeUtility;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Core\Http\NormalizedParams;
+use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\Resource\File;
 use TYPO3\CMS\Core\Resource\FileReference as CoreFileReference;
 use TYPO3\CMS\Core\Resource\ResourceFactory;
@@ -57,27 +61,6 @@ class JsonLdServiceImageTest extends FunctionalTestCase
     /**
      * @var array<string, mixed>
      */
-    private array $serverBackup = [];
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->serverBackup = $_SERVER;
-        $_SERVER['HTTP_HOST'] = 'www.example.com';
-        $_SERVER['HTTPS'] = 'on';
-        $_SERVER['SCRIPT_NAME'] = '/index.php';
-        GeneralUtility::flushInternalRuntimeCaches();
-    }
-
-    protected function tearDown(): void
-    {
-        $_SERVER = $this->serverBackup;
-        GeneralUtility::flushInternalRuntimeCaches();
-
-        parent::tearDown();
-    }
-
     #[Test]
     public function addImageToDataWithFileOfFileadminAddsAbsoluteUrlWithoutDoubleSlash(): void
     {
@@ -150,10 +133,32 @@ class JsonLdServiceImageTest extends FunctionalTestCase
         $event = new Event();
         $event->addImage($fileReference);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        (new \ReflectionMethod($jsonLdService, 'addImageToData'))->invoke($jsonLdService, $event);
+        $jsonLdService = new JsonLdService(
+            new TimeFactory(new DateTimeUtility()),
+            GeneralUtility::makeInstance(PageRenderer::class),
+        );
+        $jsonLd = [];
+        (new \ReflectionMethod(JsonLdService::class, 'addImageToData'))
+            ->invokeArgs($jsonLdService, [&$jsonLd, $event, $this->buildRequest()]);
 
-        return $jsonLdService->getCollectedJsonLdData()['image'] ?? [];
+        return $jsonLd['image'] ?? [];
+    }
+
+    private function buildRequest(): ServerRequestInterface
+    {
+        $request = new ServerRequest(
+            'https://www.example.com/',
+            'GET',
+            null,
+            [],
+            [
+                'HTTP_HOST' => 'www.example.com',
+                'HTTPS' => 'on',
+                'SCRIPT_NAME' => '/index.php',
+            ],
+        );
+
+        return $request->withAttribute('normalizedParams', NormalizedParams::createFromRequest($request));
     }
 
     private function createFileReferenceStub(?string $publicUrl): CoreFileReference

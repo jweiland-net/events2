@@ -57,6 +57,26 @@ you have extended :php:`ManagementController`, inject
 :php:`MailerInterface` instead. :php:`ManagementController::sendMail()`
 returns nothing anymore.
 
+..  _upgrade-13-0-0-json-ld:
+
+JsonLdService works with the given request
+------------------------------------------
+
+:php:`JWeiland\Events2\Service\JsonLdService` does not collect the data of
+JSON-LD in a property anymore and reads the URLs from the given request
+instead of the global request. If you call the service in your own code,
+adapt the calls:
+
+*   :php:`addJsonLdToPageHeader(Day $day, ServerRequestInterface $request)`
+    needs the current request as second argument.
+*   :php:`getCollectedJsonLdData()` has been removed. Use
+    :php:`buildJsonLd(Day $day, ServerRequestInterface $request)`, which
+    returns the data of JSON-LD.
+*   All protected methods :php:`add*ToData()` get the data as first argument
+    by reference. The methods, which build URLs, and
+    :php:`getAbsoluteUrl()` and :php:`getUrlFromParameter()` get the
+    request as additional argument.
+
 ..  _upgrade-12-0-1:
 
 Update to version 12.0.1
