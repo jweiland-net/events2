@@ -23,6 +23,26 @@ Update to version 13.0.0
 This version supports TYPO3 14.3 LTS only. EXT:form is a required
 dependency now.
 
+..  _upgrade-13-0-0-form-set:
+
+Form set of events2 is auto-discovered
+--------------------------------------
+
+The form setup :file:`EXT:events2/Configuration/Form/OverrideFormSettings.yaml`
+has been moved to the form set
+:file:`EXT:events2/Configuration/Form/Events2/config.yaml` with the name
+`jweiland/events2`. EXT:form of TYPO3 14 loads it automatically for the
+frontend and the backend. The TypoScript registration
+:typoscript:`plugin.tx_form.settings.yamlConfigurations.1661247670` has been
+removed, because it is deprecated since TYPO3 14.2.
+
+If you have registered :file:`OverrideFormSettings.yaml` in your own
+TypoScript or YAML files, remove this registration. If you need to load
+the form configuration of events2 in a different order, create your own
+form set with a higher `priority` than `200`. A form set can be disabled
+with :php:`$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['form']['disabledSets'][] = 'jweiland/events2';`,
+but then the event form does not work anymore.
+
 ..  _upgrade-12-0-1:
 
 Update to version 12.0.1

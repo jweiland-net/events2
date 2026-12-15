@@ -512,10 +512,6 @@ class PrefillForEditUsageHookTest extends FunctionalTestCase
                     'userGroup' => '1',
                     'new.' => ['selectableCategoriesForNewEvents' => '3,5'],
                 ]],
-                'tx_form.' => ['settings.' => ['yamlConfigurations.' => [
-                    '10' => 'EXT:form/Configuration/Yaml/FormSetup.yaml',
-                    '1661247670' => 'EXT:events2/Configuration/Form/OverrideFormSettings.yaml',
-                ]]],
             ],
         ]);
 
