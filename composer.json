@@ -39,7 +39,6 @@
 		"ergebnis/composer-normalize": "^2.44",
 		"symfony/dependency-injection": "!=7.3.4",
 		"typo3/cms-fluid-styled-content": "^14.3",
-		"typo3/cms-install": "^14.3",
 		"typo3/cms-rte-ckeditor": "^14.3",
 		"typo3/cms-workspaces": "^14.3",
 		"typo3/coding-standards": "^0.8",
