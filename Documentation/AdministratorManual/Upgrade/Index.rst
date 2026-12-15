@@ -43,6 +43,20 @@ form set with a higher `priority` than `200`. A form set can be disabled
 with :php:`$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['form']['disabledSets'][] = 'jweiland/events2';`,
 but then the event form does not work anymore.
 
+..  _upgrade-13-0-0-mail:
+
+Activation mail is sent with the mailer of TYPO3
+------------------------------------------------
+
+TYPO3 14 has removed :php:`MailMessage::send()`. The
+:php:`ManagementController` sends the mail about an activated event with
+:php:`TYPO3\CMS\Core\Mail\MailerInterface` now and creates a new
+:php:`MailMessage` for each mail. The trait
+:php:`JWeiland\Events2\Traits\InjectMailMessageTrait` has been removed. If
+you have extended :php:`ManagementController`, inject
+:php:`MailerInterface` instead. :php:`ManagementController::sendMail()`
+returns nothing anymore.
+
 ..  _upgrade-12-0-1:
 
 Update to version 12.0.1

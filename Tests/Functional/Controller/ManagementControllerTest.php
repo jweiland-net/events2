@@ -33,6 +33,8 @@ class ManagementControllerTest extends FunctionalTestCase
     use InsertEventTrait;
     use SiteBasedTestTrait;
 
+    private const MBOX_FILE = '/tmp/events2-management-controller-test.mbox';
+
     protected const LANGUAGE_PRESETS = [
         'EN' => [
             'id' => 0,
@@ -63,7 +65,8 @@ class ManagementControllerTest extends FunctionalTestCase
             ],
         ],
         'MAIL' => [
-            'transport' => 'null',
+            'transport' => 'mbox',
+            'transport_mbox_file' => self::MBOX_FILE,
         ],
         'SYS' => [
             'phpTimeZone' => Events2Constants::PHP_TIMEZONE,
@@ -78,6 +81,7 @@ class ManagementControllerTest extends FunctionalTestCase
     {
         parent::setUp();
 
+        @unlink(self::MBOX_FILE);
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/Events2PageTree.csv');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/fe_users.csv');
 
@@ -90,6 +94,12 @@ class ManagementControllerTest extends FunctionalTestCase
             [],
             ['jweiland/sitepackage'],
         );
+    }
+
+    protected function tearDown(): void
+    {
+        @unlink(self::MBOX_FILE);
+        parent::tearDown();
     }
 
     #[Test]
@@ -438,6 +448,20 @@ class ManagementControllerTest extends FunctionalTestCase
         $this->executePostRequest('activate', $eventUid, $moderationToken);
 
         self::assertFalse($this->isEventHidden($eventUid));
+    }
+
+    #[Test]
+    public function activateViaPostWithValidTokenSendsMailToReceiver(): void
+    {
+        $eventUid = $this->insertHiddenEventOfFrontendUser();
+        $moderationToken = $this->get(ManagementAccessService::class)->generateModerationToken($eventUid);
+
+        $this->executePostRequest('activate', $eventUid, $moderationToken);
+
+        self::assertFileExists(self::MBOX_FILE, 'No mail was sent');
+        $mail = (string)file_get_contents(self::MBOX_FILE);
+        self::assertStringContainsString('Subject: A record was activated', $mail);
+        self::assertStringContainsString('To: Stefan Froemken <hosting@jweiland.net>', $mail);
     }
 
     private function insertHiddenEventOfFrontendUser(): int

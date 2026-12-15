@@ -15,9 +15,11 @@ use JWeiland\Events2\Domain\Model\Event;
 use JWeiland\Events2\Service\ManagementAccessService;
 use JWeiland\Events2\Traits\InjectCacheServiceTrait;
 use JWeiland\Events2\Traits\InjectEventRepositoryTrait;
-use JWeiland\Events2\Traits\InjectMailMessageTrait;
 use Psr\Http\Message\ResponseInterface;
+use Symfony\Component\Mime\Address;
 use TYPO3\CMS\Core\Http\PropagateResponseException;
+use TYPO3\CMS\Core\Mail\MailerInterface;
+use TYPO3\CMS\Core\Mail\MailMessage;
 use TYPO3\CMS\Extbase\Annotation as Extbase;
 use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
 use TYPO3\CMS\Frontend\Controller\ErrorController;
@@ -32,11 +34,11 @@ class ManagementController extends AbstractController
 {
     use InjectCacheServiceTrait;
     use InjectEventRepositoryTrait;
-    use InjectMailMessageTrait;
 
     public function __construct(
         protected readonly ManagementAccessService $managementAccessService,
         protected readonly ErrorController $errorController,
+        protected readonly MailerInterface $mailer,
     ) {}
 
     public function initializeListMyEventsAction(): void
@@ -146,19 +148,14 @@ class ManagementController extends AbstractController
         return $event;
     }
 
-    protected function sendMail(string $subjectKey): bool
+    protected function sendMail(string $subjectKey): void
     {
-        $this->mailMessage->setFrom($this->extConf->getEmailFromAddress(), $this->extConf->getEmailFromName());
-        $this->mailMessage->setTo($this->extConf->getEmailToAddress(), $this->extConf->getEmailToName());
-        $this->mailMessage->setSubject(
-            LocalizationUtility::translate(
-                'email.subject.' . $subjectKey,
-                'events2',
-            ),
-        );
+        $mailMessage = (new MailMessage())
+            ->from(new Address($this->extConf->getEmailFromAddress(), $this->extConf->getEmailFromName()))
+            ->to(new Address($this->extConf->getEmailToAddress(), $this->extConf->getEmailToName()))
+            ->subject((string)LocalizationUtility::translate('email.subject.' . $subjectKey, 'events2'))
+            ->html($this->view->render());
 
-        $this->mailMessage->html($this->view->render());
-
-        return $this->mailMessage->send();
+        $this->mailer->send($mailMessage);
     }
 }
