@@ -20,11 +20,11 @@ use JWeiland\Events2\Helper\PathSegmentHelper;
 use JWeiland\Events2\Importer\EventRecordBuilder;
 use JWeiland\Events2\Importer\XmlImporter;
 use JWeiland\Events2\Tests\Functional\Events2Constants;
+use JWeiland\Events2\Tests\Functional\Traits\ImportFileTrait;
 use JWeiland\Events2\Utility\DateTimeUtility;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Core\Database\Query\Restriction\HiddenRestriction;
 use TYPO3\CMS\Core\DataHandling\SlugHelper;
-use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Schema\TcaSchemaFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Persistence\PersistenceManagerInterface;
@@ -35,6 +35,8 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
  */
 class XmlImporterWithoutOrgLocTest extends FunctionalTestCase
 {
+    use ImportFileTrait;
+
     protected array $coreExtensionsToLoad = [
         'form',
         'reactions',
@@ -60,12 +62,7 @@ class XmlImporterWithoutOrgLocTest extends FunctionalTestCase
 
     protected function tearDown(): void
     {
-        $messagesFile = GeneralUtility::getFileAbsFileName(
-            'EXT:events2/Tests/Functional/Fixtures/XmlImport/Messages.txt',
-        );
-        if (is_file($messagesFile)) {
-            unlink($messagesFile);
-        }
+        $this->removeImportMessages();
 
         parent::tearDown();
     }
@@ -76,9 +73,7 @@ class XmlImporterWithoutOrgLocTest extends FunctionalTestCase
         self::assertTrue($this->importFile('SuccessMissingOrganizerLocation.xml'));
         self::assertMatchesRegularExpression(
             '/We have processed 3 events/',
-            file_get_contents(GeneralUtility::getFileAbsFileName(
-                'EXT:events2/Tests/Functional/Fixtures/XmlImport/Messages.txt',
-            )),
+            $this->getImportMessages(),
         );
 
         self::assertSame(
@@ -179,8 +174,7 @@ class XmlImporterWithoutOrgLocTest extends FunctionalTestCase
 
     private function importFile(string $fileName): bool
     {
-        $fileObject = GeneralUtility::makeInstance(ResourceFactory::class)
-            ->retrieveFileOrFolderObject('EXT:events2/Tests/Functional/Fixtures/XmlImport/' . $fileName);
+        $fileObject = $this->getImportFile($fileName);
 
         $xmlImporter = new XmlImporter(
             $this->get(EventRepository::class),
