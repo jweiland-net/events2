@@ -36,6 +36,7 @@ class RegisterHiddenEventEventListenerTest extends FunctionalTestCase
     use InsertEventTrait;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

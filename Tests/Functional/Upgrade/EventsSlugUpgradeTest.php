@@ -25,6 +25,7 @@ class EventsSlugUpgradeTest extends FunctionalTestCase
     private EventsSlugUpgrade $subject;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'install',
         'reactions',
     ];

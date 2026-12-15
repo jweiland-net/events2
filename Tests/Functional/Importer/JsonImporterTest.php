@@ -29,6 +29,7 @@ class JsonImporterTest extends FunctionalTestCase
     private const TABLE = 'tx_events2_domain_model_event';
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

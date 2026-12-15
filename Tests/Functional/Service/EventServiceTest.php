@@ -39,6 +39,7 @@ class EventServiceTest extends FunctionalTestCase
     protected DatabaseService|MockObject $databaseServiceMock;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

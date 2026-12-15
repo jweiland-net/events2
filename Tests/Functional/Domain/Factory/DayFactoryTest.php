@@ -40,6 +40,7 @@ class DayFactoryTest extends FunctionalTestCase
     protected Query $query;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

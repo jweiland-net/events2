@@ -15,6 +15,14 @@ section carefully!
     :local:
     :depth: 1
 
+..  _upgrade-13-0-0:
+
+Update to version 13.0.0
+========================
+
+This version supports TYPO3 14.3 LTS only. EXT:form is a required
+dependency now.
+
 ..  _upgrade-12-0-1:
 
 Update to version 12.0.1

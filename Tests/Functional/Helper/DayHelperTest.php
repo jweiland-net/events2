@@ -29,6 +29,7 @@ class DayHelperTest extends FunctionalTestCase
     protected DayHelper $subject;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

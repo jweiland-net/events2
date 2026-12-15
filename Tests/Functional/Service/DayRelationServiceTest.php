@@ -35,6 +35,7 @@ class DayRelationServiceTest extends FunctionalTestCase
     protected ReferenceIndex|MockObject $referenceIndexMock;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 
