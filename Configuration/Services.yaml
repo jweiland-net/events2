@@ -31,21 +31,6 @@ services:
   JWeiland\Events2\Domain\Factory\TimeFactory:
     public: true
 
-  # Called by makeInstance from EXT:form
-  JWeiland\Events2\Hook\Form\PrefillCategoriesHook:
-    public: true
-
-  JWeiland\Events2\Hook\Form\PrefillForEditUsageHook:
-    public: true
-
-  # Called by makeInstance from EXT:form
-  JWeiland\Events2\Hook\Form\RichTextEditorHook:
-    public: true
-
-  # Called by makeInstance from EXT:form
-  JWeiland\Events2\Hook\Form\RemainingLettersHook:
-    public: true
-
   # Called by makeInstance in TYPO3s DataHandler
   JWeiland\Events2\Hook\Events2DataHandler:
     public: true

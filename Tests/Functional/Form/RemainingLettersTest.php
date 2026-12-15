@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace JWeiland\Events2\Tests\Functional\Form;
 
-use JWeiland\Events2\Hook\Form\RemainingLettersHook;
+use JWeiland\Events2\EventListener\Form\RemainingLettersEventListener;
 use JWeiland\Events2\Tests\Functional\Events2Constants;
 use JWeiland\Events2\Tests\Functional\Traits\CacheHashTrait;
 use JWeiland\Events2\Tests\Functional\Traits\CreatePostStreamBodyTrait;
@@ -96,7 +96,7 @@ class RemainingLettersTest extends FunctionalTestCase
         $content = $this->renderPage([]);
 
         self::assertStringContainsString('choose-event-type', $content);
-        self::assertStringNotContainsString(RemainingLettersHook::DATA_ATTRIBUTE, $content);
+        self::assertStringNotContainsString(RemainingLettersEventListener::DATA_ATTRIBUTE, $content);
         self::assertStringNotContainsString('remaining-letters.js', $content);
     }
 
@@ -106,7 +106,7 @@ class RemainingLettersTest extends FunctionalTestCase
         $content = $this->renderPage($this->buildBodyOfFirstPage());
 
         self::assertMatchesRegularExpression(
-            '#<textarea[^>]*' . RemainingLettersHook::DATA_ATTRIBUTE . '="%s characters left"[^>]*maxlength="255"|<textarea[^>]*maxlength="255"[^>]*' . RemainingLettersHook::DATA_ATTRIBUTE . '="%s characters left"#',
+            '#<textarea[^>]*' . RemainingLettersEventListener::DATA_ATTRIBUTE . '="%s characters left"[^>]*maxlength="255"|<textarea[^>]*maxlength="255"[^>]*' . RemainingLettersEventListener::DATA_ATTRIBUTE . '="%s characters left"#',
             $content,
         );
         self::assertStringContainsString('"' . self::MODULE . '":', $content);

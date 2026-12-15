@@ -9,28 +9,29 @@ declare(strict_types=1);
  * LICENSE file that was distributed with this source code.
  */
 
-namespace JWeiland\Events2\Tests\Unit\Hook\Form;
+namespace JWeiland\Events2\Tests\Unit\EventListener\Form;
 
+use JWeiland\Events2\EventListener\Form\RemainingLettersEventListener;
 use JWeiland\Events2\Form\RemainingLettersOptions;
-use JWeiland\Events2\Hook\Form\RemainingLettersHook;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use TYPO3\CMS\Form\Domain\Model\FormDefinition;
 use TYPO3\CMS\Form\Domain\Model\FormElements\GenericFormElement;
 use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
+use TYPO3\CMS\Form\Event\BeforeRenderableIsRenderedEvent;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 /**
  * Test case.
  */
-class RemainingLettersHookTest extends UnitTestCase
+class RemainingLettersEventListenerTest extends UnitTestCase
 {
     private RemainingLettersOptions&MockObject $remainingLettersOptions;
 
     private FormRuntime&MockObject $formRuntime;
 
-    private RemainingLettersHook $subject;
+    private RemainingLettersEventListener $subject;
 
     protected function setUp(): void
     {
@@ -45,7 +46,7 @@ class RemainingLettersHookTest extends UnitTestCase
         $formDefinition->setRenderingOption('formOwner', 'events2');
         $this->formRuntime->method('getFormDefinition')->willReturn($formDefinition);
 
-        $this->subject = new RemainingLettersHook($this->remainingLettersOptions);
+        $this->subject = new RemainingLettersEventListener($this->remainingLettersOptions);
     }
 
     #[Test]
@@ -53,7 +54,7 @@ class RemainingLettersHookTest extends UnitTestCase
     {
         $element = $this->buildElement('Textarea', ['maxlength' => 255], 'plainText');
 
-        $this->subject->beforeRendering($this->formRuntime, $element);
+        ($this->subject)(new BeforeRenderableIsRenderedEvent($element, $this->formRuntime));
 
         self::assertSame(
             ['maxlength' => 255, 'data-events2-remaining-letters' => 'Noch %s Zeichen'],
@@ -83,7 +84,7 @@ class RemainingLettersHookTest extends UnitTestCase
         $element = $this->buildElement($type, $additionalAttributes, $dataType);
         $this->remainingLettersOptions->expects(self::never())->method('getLabel');
 
-        $this->subject->beforeRendering($this->formRuntime, $element);
+        ($this->subject)(new BeforeRenderableIsRenderedEvent($element, $this->formRuntime));
 
         self::assertSame($additionalAttributes, $element->getProperties()['fluidAdditionalAttributes']);
     }
@@ -93,7 +94,7 @@ class RemainingLettersHookTest extends UnitTestCase
     {
         $this->remainingLettersOptions->expects(self::never())->method('getLabel');
 
-        $this->subject->beforeRendering($this->formRuntime, new FormDefinition('newEvent'));
+        ($this->subject)(new BeforeRenderableIsRenderedEvent(new FormDefinition('newEvent'), $this->formRuntime));
     }
 
     private function buildElement(string $type, array $additionalAttributes, string $dataType): GenericFormElement

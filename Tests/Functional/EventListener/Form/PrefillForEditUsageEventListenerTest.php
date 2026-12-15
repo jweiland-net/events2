@@ -9,11 +9,11 @@ declare(strict_types=1);
  * LICENSE file that was distributed with this source code.
  */
 
-namespace JWeiland\Events2\Tests\Functional\Hook;
+namespace JWeiland\Events2\Tests\Functional\EventListener\Form;
 
 use JWeiland\Events2\Converter\RteContentConverter;
 use JWeiland\Events2\Domain\Factory\ArrayFormFactory;
-use JWeiland\Events2\Hook\Form\PrefillForEditUsageHook;
+use JWeiland\Events2\EventListener\Form\PrefillForEditUsageEventListener;
 use JWeiland\Events2\Tests\Functional\Events2Constants;
 use JWeiland\Events2\Tests\Functional\Traits\FrontendUserTrait;
 use JWeiland\Events2\Tests\Functional\Traits\InsertEventTrait;
@@ -27,12 +27,14 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
 use TYPO3\CMS\Form\Domain\Model\FormDefinition;
 use TYPO3\CMS\Form\Domain\Model\FormElements\GenericFormElement;
+use TYPO3\CMS\Form\Domain\Model\FormElements\Page;
+use TYPO3\CMS\Form\Event\AfterFormIsBuiltEvent;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
- * Functional test for PrefillForEditUsageHook
+ * Functional test for PrefillForEditUsageEventListener
  */
-class PrefillForEditUsageHookTest extends FunctionalTestCase
+class PrefillForEditUsageEventListenerTest extends FunctionalTestCase
 {
     use FrontendUserTrait;
     use InsertEventTrait;
@@ -60,15 +62,15 @@ class PrefillForEditUsageHookTest extends FunctionalTestCase
         ],
     ];
 
-    protected PrefillForEditUsageHook $subject;
+    protected PrefillForEditUsageEventListener $subject;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->importCSVDataSet(__DIR__ . '/../Fixtures/Events2PageTree.csv');
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/Events2PageTree.csv');
 
-        $this->subject = $this->get(PrefillForEditUsageHook::class);
+        $this->subject = $this->get(PrefillForEditUsageEventListener::class);
     }
 
     protected function tearDown(): void
@@ -366,24 +368,24 @@ class PrefillForEditUsageHookTest extends FunctionalTestCase
     }
 
     #[Test]
-    public function afterBuildingFinishedWithOwnEventPrefillsElement(): void
+    public function invokeWithOwnEventPrefillsElement(): void
     {
         $eventUid = $this->insertEventOfOrganizer();
         $this->loginFrontendUser(1);
         $this->setRequestWithEvent($eventUid);
 
         $formElement = $this->buildFormElement('title', ['dbMapping' => ['column' => 'title']]);
-        $this->subject->afterBuildingFinished($formElement);
+        $this->dispatchFormIsBuilt($formElement);
 
         self::assertSame('Hidden event of organizer', $formElement->getDefaultValue());
     }
 
     /**
-     * The hook is called for all forms of the installation. Forms of the core
+     * The event is dispatched for all forms of the installation. Forms of the core
      * and of other extensions are not prefilled, even with an event in the query.
      */
     #[Test]
-    public function afterBuildingFinishedWithFormOfOtherOwnerDoesNotPrefillElement(): void
+    public function invokeWithFormOfOtherOwnerDoesNotPrefillElement(): void
     {
         $eventUid = $this->insertEventOfOrganizer();
         $this->loginFrontendUser(1);
@@ -391,7 +393,7 @@ class PrefillForEditUsageHookTest extends FunctionalTestCase
 
         foreach (['', 'clubdirectory'] as $formOwner) {
             $formElement = $this->buildFormElement('title', ['dbMapping' => ['column' => 'title']], $formOwner);
-            $this->subject->afterBuildingFinished($formElement);
+            $this->dispatchFormIsBuilt($formElement);
 
             self::assertNull($formElement->getDefaultValue());
         }
@@ -402,27 +404,27 @@ class PrefillForEditUsageHookTest extends FunctionalTestCase
      * read hidden events of other organizers via the query.
      */
     #[Test]
-    public function afterBuildingFinishedWithForeignEventDoesNotPrefillElement(): void
+    public function invokeWithForeignEventDoesNotPrefillElement(): void
     {
         $eventUid = $this->insertEventOfOrganizer();
         $this->loginFrontendUser(2);
         $this->setRequestWithEvent($eventUid);
 
         $formElement = $this->buildFormElement('title', ['dbMapping' => ['column' => 'title']]);
-        $this->subject->afterBuildingFinished($formElement);
+        $this->dispatchFormIsBuilt($formElement);
 
         self::assertNull($formElement->getDefaultValue());
     }
 
     #[Test]
-    public function afterBuildingFinishedWithoutLoggedInUserDoesNotPrefillElement(): void
+    public function invokeWithoutLoggedInUserDoesNotPrefillElement(): void
     {
         $eventUid = $this->insertEventOfOrganizer();
         $GLOBALS['TYPO3_REQUEST'] = new ServerRequest('https://www.example.com/');
         $this->setRequestWithEvent($eventUid);
 
         $formElement = $this->buildFormElement('title', ['dbMapping' => ['column' => 'title']]);
-        $this->subject->afterBuildingFinished($formElement);
+        $this->dispatchFormIsBuilt($formElement);
 
         self::assertNull($formElement->getDefaultValue());
     }
@@ -463,6 +465,27 @@ class PrefillForEditUsageHookTest extends FunctionalTestCase
             $eventUid,
             $formDefinition->getRenderingOptions()['additionalParams']['tx_events2_management']['event'],
         );
+    }
+
+    /**
+     * Proves that the PSR-14 listener is registered and called by the form factory with the request of the factory
+     */
+    #[Test]
+    public function buildNewEventFormWithOwnEventSetsDefaultValueViaEventDispatcher(): void
+    {
+        $eventUid = $this->insertEventOfOrganizer();
+        $this->loginFrontendUser(1);
+        $this->setRequestWithEvent($eventUid);
+        $request = $GLOBALS['TYPO3_REQUEST'];
+
+        $this->get(ConfigurationManagerInterface::class)->setRequest($request);
+        $formDefinition = $this->get(ArrayFormFactory::class)->build(
+            Yaml::parseFile(GeneralUtility::getFileAbsFileName('EXT:events2/Configuration/Form/NewEvent.form.yaml')),
+            'standard',
+            $request,
+        );
+
+        self::assertSame('Hidden event of organizer', $formDefinition->getElementByIdentifier('title')->getDefaultValue());
     }
 
     private function insertEventWithRelations(): int
@@ -525,18 +548,35 @@ class PrefillForEditUsageHookTest extends FunctionalTestCase
      */
     private function buildFormElement(string $identifier, array $properties, string $formOwner = 'events2'): GenericFormElement
     {
-        $formDefinition = new FormDefinition('test-form');
+        $formDefinition = new FormDefinition('test-form', [
+            'formElementsDefinition' => [
+                'Form' => [],
+                'Page' => ['implementationClassName' => Page::class],
+                'Events2Location' => ['implementationClassName' => GenericFormElement::class],
+            ],
+        ]);
         if ($formOwner !== '') {
             $formDefinition->setRenderingOption('formOwner', $formOwner);
         }
-        $formElement = new GenericFormElement($identifier, 'Events2Location');
-        $formElement->setParentRenderable($formDefinition);
+        $formElement = $formDefinition->createPage('page')->createElement($identifier, 'Events2Location');
+        self::assertInstanceOf(GenericFormElement::class, $formElement);
 
         foreach ($properties as $key => $value) {
             $formElement->setProperty($key, $value);
         }
 
         return $formElement;
+    }
+
+    /**
+     * Invokes the listener with the form of the element like ArrayFormFactory does: The form carries the request.
+     */
+    private function dispatchFormIsBuilt(GenericFormElement $formElement): void
+    {
+        $formDefinition = $formElement->getRootForm();
+        $formDefinition->setRequest($GLOBALS['TYPO3_REQUEST']);
+
+        ($this->subject)(new AfterFormIsBuiltEvent($formDefinition));
     }
 
     private function callSetFormDefaultValues(GenericFormElement $formElement, array $eventRecord): void

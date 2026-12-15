@@ -87,6 +87,40 @@ current request as second argument now. The site URL of `PRODID` is read
 from this request instead of :php:`GeneralUtility::getIndpEnv()`. If you
 call the method in your own code, pass the request.
 
+..  _upgrade-13-0-0-form-events:
+
+Hooks of EXT:form are PSR-14 event listeners
+--------------------------------------------
+
+TYPO3 14 has removed the hooks :php:`initializeFormElement`,
+:php:`afterBuildingFinished` and :php:`beforeRendering` of EXT:form without
+a deprecation. events2 uses the PSR-14 events of EXT:form instead. The hook
+classes have been moved and renamed. They are registered with the attribute
+:php:`#[AsEventListener]` and have the method :php:`__invoke()` as entry
+point. The entries in :file:`ext_localconf.php` and the public services in
+:file:`Services.yaml` have been removed.
+
+*   :php:`JWeiland\Events2\Hook\Form\PrefillCategoriesHook` is
+    :php:`JWeiland\Events2\EventListener\Form\PrefillCategoriesEventListener`
+    now and listens to :php:`BeforeRenderableIsAddedToFormEvent`.
+*   :php:`JWeiland\Events2\Hook\Form\PrefillForEditUsageHook` is
+    :php:`JWeiland\Events2\EventListener\Form\PrefillForEditUsageEventListener`
+    now and listens to :php:`AfterFormIsBuiltEvent`.
+*   :php:`JWeiland\Events2\Hook\Form\RichTextEditorHook` is
+    :php:`JWeiland\Events2\EventListener\Form\RichTextEditorEventListener`
+    now and listens to :php:`BeforeRenderableIsRenderedEvent`.
+*   :php:`JWeiland\Events2\Hook\Form\RemainingLettersHook` is
+    :php:`JWeiland\Events2\EventListener\Form\RemainingLettersEventListener`
+    now and listens to :php:`BeforeRenderableIsRenderedEvent`.
+
+:php:`PrefillForEditUsageEventListener` is called once for the whole form
+and not once per form element anymore. It reads the request from the form
+definition (:php:`FormDefinition::getRequest()`) instead of the global
+request. If the form has no request, nothing is prefilled.
+
+If you have called or extended one of the hook classes, adapt your code to
+the new class names and the new method signatures.
+
 ..  _upgrade-12-0-1:
 
 Update to version 12.0.1
@@ -1151,7 +1185,7 @@ injection:
     :php:`JWeiland\Events2\Service\RichTextService`,
     :php:`JWeiland\Events2\Service\Record\EventRecordService`,
     :php:`JWeiland\Events2\Service\DayGeneratorService` and
-    :php:`JWeiland\Events2\Hook\Form\PrefillCategoriesHook`: The
+    :php:`JWeiland\Events2\EventListener\Form\PrefillCategoriesEventListener`: The
     :php:`TcaSchemaFactory` of TYPO3 as last argument. These classes read
     the TCA with the TCA Schema API instead of :php:`$GLOBALS['TCA']`.
 *   :php:`JWeiland\Events2\Command\RebuildCommand`: The runtime cache

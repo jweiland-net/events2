@@ -21,10 +21,6 @@ use JWeiland\Events2\Controller\ManagementController;
 use JWeiland\Events2\Controller\SearchController;
 use JWeiland\Events2\Controller\VideoController;
 use JWeiland\Events2\Hook\Events2DataHandler;
-use JWeiland\Events2\Hook\Form\PrefillCategoriesHook;
-use JWeiland\Events2\Hook\Form\PrefillForEditUsageHook;
-use JWeiland\Events2\Hook\Form\RemainingLettersHook;
-use JWeiland\Events2\Hook\Form\RichTextEditorHook;
 use JWeiland\Events2\Routing\Aspect\PersistedHiddenAliasMapper;
 use JWeiland\Events2\Routing\Aspect\TimestampMapper;
 use JWeiland\Events2\Tca\Type\Time;
@@ -118,19 +114,6 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['proc
 
 // Clear the cache of pages with events if the event was edited/created/deleted in BE
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['clearCachePostProc']['events2_clearcache'] = Events2DataHandler::class . '->clearCachePostProc';
-
-// Prefill EXT:form element of type Checkboxes with categories from a database
-$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/form']['initializeFormElement'][1660727041]
-    = PrefillCategoriesHook::class;
-// Set values from request as default values for edit usage
-$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/form']['afterBuildingFinished'][1662039121]
-    = PrefillForEditUsageHook::class;
-// Add the CKEditor to rich text elements of the current page
-$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/form']['beforeRendering'][1762444800]
-    = RichTextEditorHook::class;
-// Add the counter of remaining letters to textareas with a maxlength
-$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/form']['beforeRendering'][1762444801]
-    = RemainingLettersHook::class;
 
 $GLOBALS['TYPO3_CONF_VARS']['SYS']['routing']['aspects']['TimestampMapper'] = TimestampMapper::class;
 $GLOBALS['TYPO3_CONF_VARS']['SYS']['routing']['aspects']['PersistedHiddenAliasMapper'] = PersistedHiddenAliasMapper::class;

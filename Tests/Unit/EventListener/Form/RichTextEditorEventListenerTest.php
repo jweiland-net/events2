@@ -9,11 +9,11 @@ declare(strict_types=1);
  * LICENSE file that was distributed with this source code.
  */
 
-namespace JWeiland\Events2\Tests\Unit\Hook\Form;
+namespace JWeiland\Events2\Tests\Unit\EventListener\Form;
 
 use JWeiland\Events2\Event\ModifyRichTextSanitizerConfigurationEvent;
+use JWeiland\Events2\EventListener\Form\RichTextEditorEventListener;
 use JWeiland\Events2\Form\RichTextEditorOptions;
-use JWeiland\Events2\Hook\Form\RichTextEditorHook;
 use JWeiland\Events2\Sanitizer\RichTextSanitizer;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -21,18 +21,19 @@ use TYPO3\CMS\Extbase\Mvc\Request;
 use TYPO3\CMS\Form\Domain\Model\FormDefinition;
 use TYPO3\CMS\Form\Domain\Model\FormElements\GenericFormElement;
 use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
+use TYPO3\CMS\Form\Event\BeforeRenderableIsRenderedEvent;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 /**
  * Test case.
  */
-class RichTextEditorHookTest extends UnitTestCase
+class RichTextEditorEventListenerTest extends UnitTestCase
 {
     private RichTextEditorOptions $richTextEditorOptions;
 
     private FormRuntime $formRuntime;
 
-    private RichTextEditorHook $subject;
+    private RichTextEditorEventListener $subject;
 
     /**
      * @var ModifyRichTextSanitizerConfigurationEvent[]
@@ -55,7 +56,7 @@ class RichTextEditorHookTest extends UnitTestCase
         $formDefinition->setRenderingOption('formOwner', 'events2');
         $this->formRuntime->method('getFormDefinition')->willReturn($formDefinition);
 
-        $this->subject = new RichTextEditorHook($this->richTextEditorOptions, new RichTextSanitizer($this->createEventDispatcher()));
+        $this->subject = new RichTextEditorEventListener($this->richTextEditorOptions, new RichTextSanitizer($this->createEventDispatcher()));
     }
 
     private function createEventDispatcher(): EventDispatcherInterface
@@ -92,7 +93,7 @@ class RichTextEditorHookTest extends UnitTestCase
                 self::callback(static fn($configuration): bool => in_array('h4', $configuration->allowedTags, true)),
             );
 
-        $this->subject->beforeRendering($this->formRuntime, $element);
+        ($this->subject)(new BeforeRenderableIsRenderedEvent($element, $this->formRuntime));
 
         self::assertCount(1, $this->dispatchedEvents);
         self::assertSame('tx_events2_domain_model_event', $this->dispatchedEvents[0]->getTable());
@@ -104,7 +105,7 @@ class RichTextEditorHookTest extends UnitTestCase
     {
         $element = $this->buildElement('detail-description', 'richText');
 
-        $this->subject->beforeRendering($this->formRuntime, $element);
+        ($this->subject)(new BeforeRenderableIsRenderedEvent($element, $this->formRuntime));
 
         self::assertSame(
             ['class' => 'x', 'data-events2-rich-text' => '{"language":"de"}'],
@@ -118,8 +119,8 @@ class RichTextEditorHookTest extends UnitTestCase
         $firstElement = $this->buildElement('detail-description', 'richText');
         $secondElement = $this->buildElement('program', 'richText');
 
-        $this->subject->beforeRendering($this->formRuntime, $firstElement);
-        $this->subject->beforeRendering($this->formRuntime, $secondElement);
+        ($this->subject)(new BeforeRenderableIsRenderedEvent($firstElement, $this->formRuntime));
+        ($this->subject)(new BeforeRenderableIsRenderedEvent($secondElement, $this->formRuntime));
 
         self::assertSame('{"language":"de"}', $firstElement->getProperties()['fluidAdditionalAttributes']['data-events2-rich-text']);
         self::assertSame('{"language":"en"}', $secondElement->getProperties()['fluidAdditionalAttributes']['data-events2-rich-text']);
@@ -131,7 +132,7 @@ class RichTextEditorHookTest extends UnitTestCase
         $element = $this->buildElement('short-description', 'plainText');
         $this->richTextEditorOptions->expects(self::never())->method('getEditorOptions');
 
-        $this->subject->beforeRendering($this->formRuntime, $element);
+        ($this->subject)(new BeforeRenderableIsRenderedEvent($element, $this->formRuntime));
 
         self::assertSame(['class' => 'x'], $element->getProperties()['fluidAdditionalAttributes']);
     }
@@ -141,7 +142,7 @@ class RichTextEditorHookTest extends UnitTestCase
     {
         $this->richTextEditorOptions->expects(self::never())->method('getEditorOptions');
 
-        $this->subject->beforeRendering($this->formRuntime, new FormDefinition('newEvent'));
+        ($this->subject)(new BeforeRenderableIsRenderedEvent(new FormDefinition('newEvent'), $this->formRuntime));
     }
 
     private function buildElement(string $identifier, string $dataType): GenericFormElement

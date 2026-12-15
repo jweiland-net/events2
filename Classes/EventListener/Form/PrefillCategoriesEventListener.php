@@ -9,10 +9,11 @@ declare(strict_types=1);
  * LICENSE file that was distributed with this source code.
  */
 
-namespace JWeiland\Events2\Hook\Form;
+namespace JWeiland\Events2\EventListener\Form;
 
 use Doctrine\DBAL\ArrayParameterType;
 use JWeiland\Events2\Form\FormOwner;
+use TYPO3\CMS\Core\Attribute\AsEventListener;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
@@ -24,7 +25,7 @@ use TYPO3\CMS\Core\Schema\TcaSchemaFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
 use TYPO3\CMS\Form\Domain\Model\FormElements\AbstractFormElement;
-use TYPO3\CMS\Form\Domain\Model\Renderable\RenderableInterface;
+use TYPO3\CMS\Form\Event\BeforeRenderableIsAddedToFormEvent;
 
 /**
  * Prefill EXT:form element of type checkboxes with categories from database.
@@ -37,7 +38,8 @@ use TYPO3\CMS\Form\Domain\Model\Renderable\RenderableInterface;
  * settings, no categories are offered at all, so the category tree of the
  * whole installation will never be exposed in frontend.
  */
-readonly class PrefillCategoriesHook
+#[AsEventListener('events2/prefill-categories')]
+final readonly class PrefillCategoriesEventListener
 {
     private const FORM_ELEMENT_IDENTIFIER = 'newEvent-categories';
 
@@ -48,12 +50,9 @@ readonly class PrefillCategoriesHook
         private TcaSchemaFactory $tcaSchemaFactory,
     ) {}
 
-    /**
-     * This method will be called by Form Framework.
-     * It was checked by method_exists() before
-     */
-    public function initializeFormElement(RenderableInterface $formElement): void
+    public function __invoke(BeforeRenderableIsAddedToFormEvent $event): void
     {
+        $formElement = $event->renderable;
         if (!$formElement instanceof AbstractFormElement
             || $formElement->getUniqueIdentifier() !== self::FORM_ELEMENT_IDENTIFIER
             || !FormOwner::isRenderableOfEvents2Form($formElement)

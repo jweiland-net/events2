@@ -258,7 +258,7 @@ class ManagementControllerTest extends FunctionalTestCase
 
     /**
      * The edit view resolves all relations of the event. It has to work
-     * on every DBMS, see PrefillForEditUsageHookTest for the values.
+     * on every DBMS, see PrefillForEditUsageEventListenerTest for the values.
      */
     #[Test]
     public function performWithOwnEventRendersEditForm(): void

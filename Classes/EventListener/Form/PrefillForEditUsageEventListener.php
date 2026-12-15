@@ -9,13 +9,14 @@ declare(strict_types=1);
  * LICENSE file that was distributed with this source code.
  */
 
-namespace JWeiland\Events2\Hook\Form;
+namespace JWeiland\Events2\EventListener\Form;
 
 use Doctrine\DBAL\ArrayParameterType;
 use JWeiland\Events2\Converter\RteContentConverter;
 use JWeiland\Events2\Form\FormOwner;
 use JWeiland\Events2\Service\ManagementAccessService;
-use JWeiland\Events2\Traits\Typo3RequestTrait;
+use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Core\Attribute\AsEventListener;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
@@ -25,16 +26,15 @@ use TYPO3\CMS\Core\Resource\ResourceFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Domain\Model\FileReference;
 use TYPO3\CMS\Form\Domain\Model\FormElements\AbstractFormElement;
-use TYPO3\CMS\Form\Domain\Model\Renderable\RenderableInterface;
+use TYPO3\CMS\Form\Event\AfterFormIsBuiltEvent;
 
 /**
  * Prefill EXT:form elements of a form of events2 (see FormOwner) with values
  * from requested event record
  */
-readonly class PrefillForEditUsageHook
+#[AsEventListener('events2/prefill-for-edit-usage')]
+final readonly class PrefillForEditUsageEventListener
 {
-    use Typo3RequestTrait;
-
     /**
      * Allowed values for "expression" of "dbMapping.relation.expressions"
      */
@@ -47,33 +47,33 @@ readonly class PrefillForEditUsageHook
     ) {}
 
     /**
-     * This method will be called by Form Framework.
-     * It was checked by method_exists() before.
-     *
      * The factory of events2 could be used outside the ManagementController,
      * e.g. in a template of a site package. So the access is checked here,
      * too. Else everyone could read hidden events of other organizers.
      */
-    public function afterBuildingFinished(RenderableInterface $formElement): void
+    public function __invoke(AfterFormIsBuiltEvent $event): void
     {
-        if (!FormOwner::isRenderableOfEvents2Form($formElement)) {
+        $form = $event->form;
+        $request = $form->getRequest();
+        if (!FormOwner::isEvents2Form($form) || !$request instanceof ServerRequestInterface) {
             return;
         }
 
-        $request = $this->getTypo3Request();
         $eventUid = $this->managementAccessService->getEventUid($request);
-        if (
-            !$formElement instanceof AbstractFormElement
-            || $eventUid === 0
-            || $this->managementAccessService->getDenialReason($request) !== ''
-        ) {
+        if ($eventUid === 0 || $this->managementAccessService->getDenialReason($request) !== '') {
             return;
         }
 
         $eventRecord = $this->getEventRecord($eventUid);
-        if ($eventRecord !== []) {
-            $formElement->getRootForm()->addElementDefaultValue('events2-event-uid', $eventUid);
-            $this->setFormDefaultValues($formElement, $eventRecord);
+        if ($eventRecord === []) {
+            return;
+        }
+
+        $form->addElementDefaultValue('events2-event-uid', $eventUid);
+        foreach ($form->getRenderablesRecursively() as $renderable) {
+            if ($renderable instanceof AbstractFormElement) {
+                $this->setFormDefaultValues($renderable, $eventRecord);
+            }
         }
     }
 

@@ -12,21 +12,22 @@ declare(strict_types=1);
 namespace JWeiland\Events2\Tests\Functional\Fixtures\Classes;
 
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
-use TYPO3\CMS\Form\Domain\Model\Renderable\RootRenderableInterface;
-use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
+use TYPO3\CMS\Form\Event\BeforeRenderableIsRenderedEvent;
 
 /**
- * Rich text editor hook of another extension, which also acts on elements
+ * Rich text editor event listener of another extension, which also acts on elements
  * with "dataType: richText", but on its own forms only
  */
-final class ForeignRichTextEditorHook
+final class ForeignRichTextEditorEventListener
 {
     public const OWNER = 'foreign';
 
     public const DATA_ATTRIBUTE = 'data-foreign-rich-text';
 
-    public function beforeRendering(FormRuntime $formRuntime, RootRenderableInterface $renderable): void
+    public function __invoke(BeforeRenderableIsRenderedEvent $event): void
     {
+        $formRuntime = $event->formRuntime;
+        $renderable = $event->renderable;
         if (($formRuntime->getFormDefinition()->getRenderingOptions()['formOwner'] ?? '') !== self::OWNER
             || !$renderable instanceof FormElementInterface
             || ($renderable->getProperties()['dbMapping']['dataType'] ?? '') !== 'richText'

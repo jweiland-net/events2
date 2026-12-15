@@ -17,11 +17,12 @@ use TYPO3\CMS\Form\Domain\Model\Renderable\AbstractRenderable;
 use TYPO3\CMS\Form\Domain\Model\Renderable\RenderableInterface;
 
 /**
- * The hooks of EXT:form are called for all forms of the installation. The
- * hooks of events2 act on forms built by its ArrayFormFactory only.
- * The factory marks these forms with the rendering option "formOwner".
- * EXT:form sets the rendering options before it creates the elements, so
- * the mark is available in the hook "initializeFormElement", too.
+ * The PSR-14 events of EXT:form are dispatched for all forms of the
+ * installation. The event listeners of events2 act on forms built by its
+ * ArrayFormFactory only. The factory marks these forms with the rendering
+ * option "formOwner". EXT:form sets the rendering options before it creates
+ * the elements, so the mark is available in BeforeRenderableIsAddedToFormEvent,
+ * too.
  */
 final class FormOwner
 {

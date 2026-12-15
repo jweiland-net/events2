@@ -636,7 +636,7 @@ class SaveEventFinisher extends AbstractFinisher
     }
 
     /**
-     * In PrefillForEditUsageHook I store the UIDs of the related tables as default values in FormDefinition.
+     * In PrefillForEditUsageEventListener I store the UIDs of the related tables as default values in FormDefinition.
      * Please use this method for related records, only! That's why I declared return value as "int".
      */
     protected function getElementDefaultValueByIdentifier(string $identifier): int

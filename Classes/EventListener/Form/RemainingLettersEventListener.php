@@ -9,14 +9,14 @@ declare(strict_types=1);
  * LICENSE file that was distributed with this source code.
  */
 
-namespace JWeiland\Events2\Hook\Form;
+namespace JWeiland\Events2\EventListener\Form;
 
 use JWeiland\Events2\Form\FormOwner;
 use JWeiland\Events2\Form\RemainingLettersOptions;
 use JWeiland\Events2\Form\RichTextFormElementConfigurator;
+use TYPO3\CMS\Core\Attribute\AsEventListener;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
-use TYPO3\CMS\Form\Domain\Model\Renderable\RootRenderableInterface;
-use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
+use TYPO3\CMS\Form\Event\BeforeRenderableIsRenderedEvent;
 
 /**
  * Adds the translated label of the counter of remaining letters as data
@@ -28,7 +28,8 @@ use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
  * RemainingLettersFormElementConfigurator. Rich text elements are skipped, as the editor replaces the
  * textarea. Without JavaScript, the maxlength and the validators still apply.
  */
-final readonly class RemainingLettersHook
+#[AsEventListener('events2/remaining-letters')]
+final readonly class RemainingLettersEventListener
 {
     public const DATA_ATTRIBUTE = 'data-events2-remaining-letters';
 
@@ -38,8 +39,10 @@ final readonly class RemainingLettersHook
         private RemainingLettersOptions $remainingLettersOptions,
     ) {}
 
-    public function beforeRendering(FormRuntime $formRuntime, RootRenderableInterface $renderable): void
+    public function __invoke(BeforeRenderableIsRenderedEvent $event): void
     {
+        $formRuntime = $event->formRuntime;
+        $renderable = $event->renderable;
         if (
             !FormOwner::isEvents2Form($formRuntime->getFormDefinition())
             || !$renderable instanceof FormElementInterface
