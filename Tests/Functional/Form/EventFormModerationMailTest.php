@@ -15,12 +15,11 @@ use JWeiland\Events2\Service\ManagementAccessService;
 use JWeiland\Events2\Tests\Functional\Events2Constants;
 use JWeiland\Events2\Tests\Functional\Traits\CacheHashTrait;
 use JWeiland\Events2\Tests\Functional\Traits\CreatePostStreamBodyTrait;
+use JWeiland\Events2\Tests\Functional\Traits\FormStateTrait;
 use JWeiland\Events2\Tests\Functional\Traits\SiteBasedTestTrait;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
-use TYPO3\CMS\Core\Crypto\HashService;
 use TYPO3\CMS\Form\Domain\Runtime\FormState;
-use TYPO3\CMS\Form\Security\HashScope;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequestContext;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -34,6 +33,7 @@ class EventFormModerationMailTest extends FunctionalTestCase
 {
     use CacheHashTrait;
     use CreatePostStreamBodyTrait;
+    use FormStateTrait;
     use SiteBasedTestTrait;
 
     protected const LANGUAGE_PRESETS = [
@@ -202,16 +202,15 @@ class EventFormModerationMailTest extends FunctionalTestCase
     {
         $formState = new FormState();
         $formState->setLastDisplayedPageIndex(1);
+        $formState->setHoneypotName(1, 'honeypot-of-second-page');
         $formState->setFormValue('choose-event-type', 'single');
 
         $response = $this->request('perform', [], [
             self::PLUGIN_NAMESPACE => [
                 'newEvent' => [
-                    '__state' => $this->get(HashService::class)->appendHmac(
-                        base64_encode(serialize($formState)),
-                        HashScope::FormState->prefix(),
-                    ),
+                    '__state' => $this->signFormState($formState),
                     '__currentPage' => '2',
+                    'honeypot-of-second-page' => '',
                     'title' => 'Concert in the town hall',
                     'event-begin' => (new \DateTimeImmutable('tomorrow'))->format('Y-m-d'),
                     'event-location' => '1',

@@ -65,7 +65,7 @@ final readonly class GetDaysForMonthMiddleware implements MiddlewareInterface
         $storagePages = GeneralUtility::intExplode(',', $postData['storagePages'], true);
 
         // Save a session for a selected month
-        $this->userSession->setMonthAndYear($month, $year);
+        $this->userSession->setMonthAndYear($request, $month, $year);
 
         $daysOfMonth = [];
         foreach ($this->findAllDaysInMonth($month, $year, $categories, $storagePages) as $day) {

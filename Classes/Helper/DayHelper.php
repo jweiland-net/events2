@@ -14,6 +14,7 @@ namespace JWeiland\Events2\Helper;
 use JWeiland\Events2\Domain\Model\Day;
 use JWeiland\Events2\Domain\Repository\DayRepository;
 use JWeiland\Events2\Traits\Typo3RequestTrait;
+use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Utility\MathUtility;
 
 /**
@@ -31,10 +32,10 @@ readonly class DayHelper
      * Get day from URI
      * We can't set $day as parameter in showAction($day), because this action is of controller Calendar and not Event.
      */
-    public function getDayFromUri(): ?Day
+    public function getDayFromUri(ServerRequestInterface $request): ?Day
     {
         $day = null;
-        $pluginParameters = $this->getMergedWithPostFromRequest('tx_events2_list');
+        $pluginParameters = $this->getMergedWithPostFromRequest('tx_events2_list', $request);
         if (
             array_key_exists('day', $pluginParameters)
             && MathUtility::canBeInterpretedAsInteger($pluginParameters['day'])

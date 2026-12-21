@@ -9,15 +9,15 @@ declare(strict_types=1);
  * LICENSE file that was distributed with this source code.
  */
 
-namespace JWeiland\Events2\Hook\Form;
+namespace JWeiland\Events2\EventListener\Form;
 
 use JWeiland\Events2\Form\FormOwner;
 use JWeiland\Events2\Form\RichTextEditorOptions;
 use JWeiland\Events2\Form\RichTextFormElementConfigurator;
 use JWeiland\Events2\Sanitizer\RichTextSanitizer;
+use TYPO3\CMS\Core\Attribute\AsEventListener;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
-use TYPO3\CMS\Form\Domain\Model\Renderable\RootRenderableInterface;
-use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
+use TYPO3\CMS\Form\Event\BeforeRenderableIsRenderedEvent;
 
 /**
  * Adds the options of the CKEditor as JSON to the rich text elements
@@ -33,7 +33,8 @@ use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
  * The column is "properties.dbMapping.column", the table is
  * "properties.dbMapping.table" (default: tx_events2_domain_model_event).
  */
-final readonly class RichTextEditorHook
+#[AsEventListener('events2/rich-text-editor')]
+final readonly class RichTextEditorEventListener
 {
     public const DATA_ATTRIBUTE = 'data-events2-rich-text';
 
@@ -44,8 +45,10 @@ final readonly class RichTextEditorHook
         private RichTextSanitizer $richTextSanitizer,
     ) {}
 
-    public function beforeRendering(FormRuntime $formRuntime, RootRenderableInterface $renderable): void
+    public function __invoke(BeforeRenderableIsRenderedEvent $event): void
     {
+        $formRuntime = $event->formRuntime;
+        $renderable = $event->renderable;
         if (
             !FormOwner::isEvents2Form($formRuntime->getFormDefinition())
             || !$renderable instanceof FormElementInterface

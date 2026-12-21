@@ -31,7 +31,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  * fall back to plain text (dataType "plainText", "convertPlainTextToHtml").
  * Rich text elements are rendered with the partial RichTextEditor/Textarea.html
  * of the partial root path of the form, which loads the assets of the editor.
- * RichTextEditorHook adds the options of the editor while rendering.
+ * RichTextEditorEventListener adds the options of the editor while rendering.
  */
 readonly class RichTextFormElementConfigurator
 {

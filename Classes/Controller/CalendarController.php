@@ -28,7 +28,7 @@ class CalendarController extends AbstractController
     {
         $frameworkConfiguration = $this->getMergedFrameworkConfiguration();
 
-        $calendarVariables = $this->calendarHelper->getCalendarVariables();
+        $calendarVariables = $this->calendarHelper->getCalendarVariables($this->request);
         $calendarVariables['settings'] = $this->settings;
         $calendarVariables['storagePids'] = $frameworkConfiguration['persistence']['storagePid'];
         $calendarVariables['pidOfListPage'] = $this->settings['pidOfListPage'];

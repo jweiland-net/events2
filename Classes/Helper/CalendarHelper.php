@@ -14,7 +14,8 @@ namespace JWeiland\Events2\Helper;
 use JWeiland\Events2\Domain\Model\Day;
 use JWeiland\Events2\Session\UserSession;
 use JWeiland\Events2\Traits\Typo3RequestTrait;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
+use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Core\Http\NormalizedParams;
 
 /**
  * Helper class containing various methods to help to build variables for LiteCalendar
@@ -28,40 +29,40 @@ readonly class CalendarHelper
         protected UserSession $userSession,
     ) {}
 
-    public function getCalendarVariables(): array
+    public function getCalendarVariables(ServerRequestInterface $request): array
     {
-        $variables = $this->getBasicVariables();
+        $variables = $this->getBasicVariables($request);
         $this->addDefaultCalendarVariables($variables);
-        $this->addCalendarVariablesByDayParameterFromUrl($variables);
-        $this->addCalendarVariablesByUserSession($variables);
+        $this->addCalendarVariablesByDayParameterFromUrl($variables, $request);
+        $this->addCalendarVariablesByUserSession($variables, $request);
 
         return $variables;
     }
 
-    protected function getBasicVariables(): array
+    protected function getBasicVariables(ServerRequestInterface $request): array
     {
         return [
-            'siteUrl' => $this->getTypo3SiteUrl(),
-            'siteId' => $this->getPageArguments()->getPageId(),
+            'siteUrl' => $this->getNormalizedParams($request)->getSiteUrl(),
+            'siteId' => $this->getPageArguments($request)->getPageId(),
         ];
     }
 
-    protected function addCalendarVariablesByUserSession(array &$variables): void
+    protected function addCalendarVariablesByUserSession(array &$variables, ServerRequestInterface $request): void
     {
         // 1st priority. If a user session was found, we will use stored month/year from session
-        $monthAndYear = $this->userSession->getMonthAndYear();
+        $monthAndYear = $this->userSession->getMonthAndYear($request);
 
-        if ($monthAndYear !== []) {
+        if (isset($monthAndYear['month'], $monthAndYear['year'])) {
             $variables['day'] = '01';
-            $variables['month'] = (string)$monthAndYear['month'];
-            $variables['year'] = (string)$monthAndYear['year'];
+            $variables['month'] = $monthAndYear['month'];
+            $variables['year'] = $monthAndYear['year'];
         }
     }
 
-    protected function addCalendarVariablesByDayParameterFromUrl(array &$variables): void
+    protected function addCalendarVariablesByDayParameterFromUrl(array &$variables, ServerRequestInterface $request): void
     {
         // 2nd priority. If a day parameter was found in the current URL, use that
-        $day = $this->dayHelper->getDayFromUri();
+        $day = $this->dayHelper->getDayFromUri($request);
 
         if ($day instanceof Day) {
             $variables['day'] = $day->getDay()->format('d');
@@ -78,8 +79,12 @@ readonly class CalendarHelper
         $variables['year'] = date('Y');
     }
 
-    protected function getTypo3SiteUrl(): string
+    private function getNormalizedParams(ServerRequestInterface $request): NormalizedParams
     {
-        return GeneralUtility::getIndpEnv('TYPO3_SITE_URL');
+        $normalizedParams = $request->getAttribute('normalizedParams');
+
+        return $normalizedParams instanceof NormalizedParams
+            ? $normalizedParams
+            : NormalizedParams::createFromRequest($request);
     }
 }

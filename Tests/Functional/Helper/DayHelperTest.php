@@ -29,6 +29,7 @@ class DayHelperTest extends FunctionalTestCase
     protected DayHelper $subject;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 
@@ -68,10 +69,8 @@ class DayHelperTest extends FunctionalTestCase
         $request = $request->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE);
         $request = $request->withAttribute('frontend.typoscript', $frontendTypoScript);
 
-        $GLOBALS['TYPO3_REQUEST'] = $request;
-
         self::assertNull(
-            $this->subject->getDayFromUri(),
+            $this->subject->getDayFromUri($request),
         );
     }
 
@@ -99,10 +98,8 @@ class DayHelperTest extends FunctionalTestCase
             ],
         ]);
 
-        $GLOBALS['TYPO3_REQUEST'] = $request;
-
         self::assertNull(
-            $this->subject->getDayFromUri(),
+            $this->subject->getDayFromUri($request),
         );
     }
 
@@ -130,9 +127,7 @@ class DayHelperTest extends FunctionalTestCase
             ],
         ]);
 
-        $GLOBALS['TYPO3_REQUEST'] = $request;
-
-        $day = $this->subject->getDayFromUri();
+        $day = $this->subject->getDayFromUri($request);
 
         self::assertInstanceOf(
             Day::class,

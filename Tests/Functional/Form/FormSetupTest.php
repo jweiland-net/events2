@@ -12,24 +12,28 @@ declare(strict_types=1);
 namespace JWeiland\Events2\Tests\Functional\Form;
 
 use PHPUnit\Framework\Attributes\Test;
+use Psr\Log\NullLogger;
 use Symfony\Component\Yaml\Yaml;
+use TYPO3\CMS\Core\Configuration\Loader\YamlFileLoader;
 use TYPO3\CMS\Core\Utility\ArrayUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Form\Mvc\Configuration\ConfigurationManagerInterface;
+use TYPO3\CMS\Form\Mvc\Configuration\InheritancesResolverService;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 use TYPO3Fluid\Fluid\View\TemplatePaths;
 
 /**
- * The form setup of events2 is loaded for all forms of the
+ * The form set of events2 is auto-discovered and loaded for all forms of the
  * installation. It must not change the mails of other forms.
  */
 class FormSetupTest extends FunctionalTestCase
 {
-    private const CORE_FORM_SETUP = 'EXT:form/Configuration/Yaml/FormSetup.yaml';
+    private const CORE_FORM_SET = 'EXT:form/Configuration/Form/Base/config.yaml';
 
-    private const FORM_SETUP = 'EXT:events2/Configuration/Form/OverrideFormSettings.yaml';
+    private const FORM_DEFINITION = __DIR__ . '/../../../Configuration/Form/NewEvent.form.yaml';
 
     private const TEMPLATE_PATH = 'EXT:events2/Resources/Private/FormFramework/Templates/Finishers/Email/';
+
     protected array $coreExtensionsToLoad = [
         'form',
         'reactions',
@@ -43,8 +47,8 @@ class FormSetupTest extends FunctionalTestCase
     public function formSetupKeepsEmailFinisherOfCore(): void
     {
         self::assertSame(
-            $this->getEmailFinisherDefinition([10 => self::CORE_FORM_SETUP]),
-            $this->getEmailFinisherDefinition([10 => self::CORE_FORM_SETUP, 1661247670 => self::FORM_SETUP]),
+            $this->getPrototypeOfCore()['finishersDefinition']['EmailToReceiver'],
+            $this->getPrototype()['finishersDefinition']['EmailToReceiver'],
         );
     }
 
@@ -52,28 +56,46 @@ class FormSetupTest extends FunctionalTestCase
     public function formSetupKeepsTranslationFilesOfCore(): void
     {
         self::assertSame(
-            $this->getPrototype([10 => self::CORE_FORM_SETUP])['formElementsDefinition']['Form']['renderingOptions']['translation'],
-            $this->getPrototype([10 => self::CORE_FORM_SETUP, 1661247670 => self::FORM_SETUP])['formElementsDefinition']['Form']['renderingOptions']['translation'],
-        );
-    }
-
-    #[Test]
-    public function eventFormUsesOwnTranslationFile(): void
-    {
-        $formDefinition = Yaml::parseFile(__DIR__ . '/../../../Configuration/Form/NewEvent.form.yaml');
-
-        self::assertSame(
-            'EXT:events2/Resources/Private/Language/locallang_ext_form.xlf',
-            $formDefinition['renderingOptions']['translation']['translationFiles'][20],
+            $this->getPrototypeOfCore()['formElementsDefinition']['Form']['renderingOptions']['translation'],
+            $this->getPrototype()['formElementsDefinition']['Form']['renderingOptions']['translation'],
         );
     }
 
     #[Test]
     public function formSetupRegistersSaveEventFinisher(): void
     {
-        $prototype = $this->getPrototype([10 => self::CORE_FORM_SETUP, 1661247670 => self::FORM_SETUP]);
+        self::assertArrayHasKey('SaveEventFinisher', $this->getPrototype()['finishersDefinition']);
+    }
 
-        self::assertArrayHasKey('SaveEventFinisher', $prototype['finishersDefinition']);
+    #[Test]
+    public function formSetupRegistersValidatorsAndFormElement(): void
+    {
+        $prototype = $this->getPrototype();
+
+        self::assertArrayHasKey('Url', $prototype['validatorsDefinition']);
+        self::assertArrayHasKey('YouTube', $prototype['validatorsDefinition']);
+        self::assertArrayHasKey('Events2Location', $prototype['formElementsDefinition']);
+    }
+
+    #[Test]
+    public function formSetupAllowsFormDefinitionsOfEvents2(): void
+    {
+        self::assertContains(
+            'EXT:events2/Configuration/Form/',
+            $this->get(ConfigurationManagerInterface::class)
+                ->getYamlConfiguration([], true)['persistenceManager']['allowedExtensionPaths'],
+        );
+    }
+
+    #[Test]
+    public function eventFormUsesOwnTranslationFile(): void
+    {
+        $formDefinition = Yaml::parseFile(self::FORM_DEFINITION);
+
+        self::assertSame(
+            'EXT:events2/Resources/Private/Language/locallang_ext_form.xlf',
+            $formDefinition['renderingOptions']['translation']['translationFiles'][20],
+        );
     }
 
     #[Test]
@@ -111,8 +133,8 @@ class FormSetupTest extends FunctionalTestCase
      */
     private function getEmailFinisherOptionsOfEventForm(): array
     {
-        $options = $this->getEmailFinisherDefinition([10 => self::CORE_FORM_SETUP, 1661247670 => self::FORM_SETUP])['options'];
-        $formDefinition = Yaml::parseFile(__DIR__ . '/../../../Configuration/Form/NewEvent.form.yaml');
+        $options = $this->getPrototype()['finishersDefinition']['EmailToReceiver']['options'];
+        $formDefinition = Yaml::parseFile(self::FORM_DEFINITION);
         foreach ($formDefinition['finishers'] as $finisher) {
             if ($finisher['identifier'] === 'EmailToReceiver') {
                 ArrayUtility::mergeRecursiveWithOverrule($options, $finisher['options']);
@@ -124,23 +146,26 @@ class FormSetupTest extends FunctionalTestCase
     }
 
     /**
-     * @param array<int, string> $yamlConfigurations
+     * Prototype "standard" of all auto-discovered form sets
+     *
      * @return array<string, mixed>
      */
-    private function getEmailFinisherDefinition(array $yamlConfigurations): array
+    private function getPrototype(): array
     {
-        return $this->getPrototype($yamlConfigurations)['finishersDefinition']['EmailToReceiver'];
+        return $this->get(ConfigurationManagerInterface::class)
+            ->getYamlConfiguration([], true)['prototypes']['standard'];
     }
 
     /**
-     * @param array<int, string> $yamlConfigurations
+     * Prototype "standard" of the base set of EXT:form only
+     *
      * @return array<string, mixed>
      */
-    private function getPrototype(array $yamlConfigurations): array
+    private function getPrototypeOfCore(): array
     {
-        $configuration = $this->get(ConfigurationManagerInterface::class)
-            ->getYamlConfiguration(['yamlConfigurations' => $yamlConfigurations], true);
+        $configuration = (new YamlFileLoader(new NullLogger()))->load(self::CORE_FORM_SET);
 
-        return ($configuration['prototypes'] ?? $configuration['TYPO3']['CMS']['Form']['prototypes'])['standard'];
+        return InheritancesResolverService::create($configuration)
+            ->getResolvedConfiguration()['prototypes']['standard'];
     }
 }

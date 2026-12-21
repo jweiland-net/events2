@@ -45,6 +45,9 @@ final readonly class AddJsonLdToPageHeaderEventListener
             return;
         }
 
-        $this->jsonLdService->addJsonLdToPageHeader($controllerActionEvent->getDay());
+        $this->jsonLdService->addJsonLdToPageHeader(
+            $controllerActionEvent->getDay(),
+            $controllerActionEvent->getRequest(),
+        );
     }
 }

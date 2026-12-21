@@ -36,7 +36,6 @@ return [
             'starttime' => 'starttime',
             'endtime' => 'endtime',
         ],
-        'searchFields' => 'exception_details',
     ],
     'types' => [
         'Add' => [
@@ -115,6 +114,7 @@ return [
             'exclude' => true,
             'label' => 'LLL:EXT:events2/Resources/Private/Language/locallang_db.xlf:tx_events2_domain_model_exception.exception_date',
             'config' => [
+                'searchable' => false,
                 'type' => 'datetime',
                 'format' => 'date',
                 'required' => true,

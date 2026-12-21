@@ -18,9 +18,9 @@ use TYPO3\CMS\Extbase\Utility\LocalizationUtility;
  * This class adds the time and weekday to label of time-records in TCA.
  *
  * Some core places (e.g. items of select fields with foreign_table) call
- * this label_userFunc with a reduced row containing only the fields of
- * BackendUtility::getCommonSelectFields(). These fields are configured in
- * ctrl.label_alt. Missing fields will be loaded from database as fallback.
+ * this label_userFunc with a reduced row containing only the label fields
+ * of the Schema API (uid, pid, label and label_alt). These fields are
+ * configured in ctrl.label_alt. Missing fields will be loaded from database as fallback.
  */
 readonly class TimeLabel
 {

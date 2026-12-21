@@ -36,7 +36,7 @@ class MigrateLocationCountryUpgradeTest extends FunctionalTestCase
     private BufferedOutput $output;
 
     protected array $coreExtensionsToLoad = [
-        'install',
+        'form',
         'reactions',
     ];
 

@@ -35,6 +35,7 @@ class HiddenObjectHelperTest extends FunctionalTestCase
     protected Request|MockObject $requestMock;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

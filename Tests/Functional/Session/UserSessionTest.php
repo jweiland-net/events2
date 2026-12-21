@@ -15,6 +15,7 @@ use JWeiland\Events2\Session\UserSession;
 use JWeiland\Events2\Tests\Functional\Events2Constants;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -28,7 +29,10 @@ class UserSessionTest extends FunctionalTestCase
 {
     protected UserSession $subject;
 
+    protected ServerRequestInterface $request;
+
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 
@@ -53,8 +57,7 @@ class UserSessionTest extends FunctionalTestCase
         $request = $request->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE);
         $request = $request->withAttribute('frontend.user', $frontendUserAuthentication);
 
-        $GLOBALS['TYPO3_REQUEST'] = $request;
-
+        $this->request = $request;
         $this->subject = new UserSession();
     }
 
@@ -62,6 +65,7 @@ class UserSessionTest extends FunctionalTestCase
     {
         unset(
             $this->subject,
+            $this->request,
         );
 
         parent::tearDown();
@@ -71,7 +75,27 @@ class UserSessionTest extends FunctionalTestCase
     public function getMonthAndYearWillReturnEmptyArray(): void
     {
         self::assertEmpty(
-            $this->subject->getMonthAndYear(),
+            $this->subject->getMonthAndYear($this->request),
+        );
+    }
+
+    #[Test]
+    public function getMonthAndYearWithoutFrontendUserWillReturnEmptyArray(): void
+    {
+        self::assertSame(
+            [],
+            $this->subject->getMonthAndYear($this->request->withoutAttribute('frontend.user')),
+        );
+    }
+
+    #[Test]
+    public function setMonthAndYearWithoutFrontendUserWillNotStoreMonthAndYear(): void
+    {
+        $this->subject->setMonthAndYear($this->request->withoutAttribute('frontend.user'), 3, 2027);
+
+        self::assertSame(
+            [],
+            $this->subject->getMonthAndYear($this->request),
         );
     }
 
@@ -96,13 +120,13 @@ class UserSessionTest extends FunctionalTestCase
     #[DataProvider('yearAndMonthDataProvider')]
     public function getMonthAndYearWillReturnMonthAndYear(int $month, int $year, string $expectedMonth, string $expectedYear): void
     {
-        $this->subject->setMonthAndYear($month, $year);
+        $this->subject->setMonthAndYear($this->request, $month, $year);
         self::assertSame(
             [
                 'month' => $expectedMonth,
                 'year' => $expectedYear,
             ],
-            $this->subject->getMonthAndYear(),
+            $this->subject->getMonthAndYear($this->request),
         );
     }
 }

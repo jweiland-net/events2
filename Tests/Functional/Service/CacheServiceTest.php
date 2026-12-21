@@ -36,6 +36,7 @@ class CacheServiceTest extends FunctionalTestCase
     protected CacheDataCollector $cacheDataCollector;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

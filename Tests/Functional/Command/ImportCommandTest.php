@@ -29,6 +29,7 @@ class ImportCommandTest extends FunctionalTestCase
     private const IMPORT_FOLDER = 'fileadmin/events2_import/';
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

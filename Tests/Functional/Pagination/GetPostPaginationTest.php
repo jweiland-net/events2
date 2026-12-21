@@ -25,6 +25,7 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 class GetPostPaginationTest extends FunctionalTestCase
 {
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

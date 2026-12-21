@@ -19,8 +19,11 @@ use JWeiland\Events2\Tests\Functional\Events2Constants;
 use JWeiland\Events2\Tests\Functional\Traits\InsertEventTrait;
 use JWeiland\Events2\Utility\DateTimeUtility;
 use PHPUnit\Framework\Attributes\Test;
+use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
+use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\CMS\Core\Page\PageRenderer;
 use TYPO3\CMS\Core\TypoScript\AST\Node\RootNode;
 use TYPO3\CMS\Core\TypoScript\FrontendTypoScript;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -36,7 +39,10 @@ class JsonLdServiceTest extends FunctionalTestCase
 
     protected DayRepository $dayRepository;
 
+    protected ServerRequestInterface $request;
+
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 
@@ -69,8 +75,10 @@ class JsonLdServiceTest extends FunctionalTestCase
         $request = new ServerRequest('https://www.example.com/', 'GET');
         $request = $request->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE);
         $request = $request->withAttribute('frontend.typoscript', $frontendTypoScript);
+        $request = $request->withAttribute('normalizedParams', NormalizedParams::createFromRequest($request));
 
         $GLOBALS['TYPO3_REQUEST'] = $request;
+        $this->request = $request;
 
         $querySettings = GeneralUtility::makeInstance(Typo3QuerySettings::class);
         $querySettings->setStoragePageIds([Events2Constants::PAGE_STORAGE]);
@@ -83,6 +91,7 @@ class JsonLdServiceTest extends FunctionalTestCase
     {
         unset(
             $this->dayRepository,
+            $this->request,
         );
 
         parent::tearDown();
@@ -95,12 +104,11 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         $day = $this->dayRepository->findByIdentifier(2);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        $jsonLdService->addJsonLdToPageHeader($day);
+        $jsonLd = $this->getSubject()->buildJsonLd($day, $this->request);
 
         self::assertSame(
             $day->getEvent()->getEventBegin()->format('Y-m-d'),
-            $jsonLdService->getCollectedJsonLdData()['startDate'],
+            $jsonLd['startDate'],
         );
     }
 
@@ -111,12 +119,11 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         $day = $this->dayRepository->findByIdentifier(2);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        $jsonLdService->addJsonLdToPageHeader($day);
+        $jsonLd = $this->getSubject()->buildJsonLd($day, $this->request);
 
         self::assertSame(
             $day->getEvent()->getEventEnd()->format('Y-m-d'),
-            $jsonLdService->getCollectedJsonLdData()['endDate'],
+            $jsonLd['endDate'],
         );
     }
 
@@ -127,12 +134,11 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         $day = $this->dayRepository->findByIdentifier(1);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        $jsonLdService->addJsonLdToPageHeader($day);
+        $jsonLd = $this->getSubject()->buildJsonLd($day, $this->request);
 
         self::assertSame(
             $day->getEvent()->getEventTime()->getTimeBeginAsDateTime()->format('Y-m-d\TH:i:s'),
-            $jsonLdService->getCollectedJsonLdData()['startDate'],
+            $jsonLd['startDate'],
         );
     }
 
@@ -143,12 +149,11 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         $day = $this->dayRepository->findByIdentifier(1);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        $jsonLdService->addJsonLdToPageHeader($day);
+        $jsonLd = $this->getSubject()->buildJsonLd($day, $this->request);
 
         self::assertSame(
             $day->getEvent()->getEventTime()->getTimeEntryAsDateTime()->format('Y-m-d\TH:i:s'),
-            $jsonLdService->getCollectedJsonLdData()['doorTime'],
+            $jsonLd['doorTime'],
         );
     }
 
@@ -159,8 +164,7 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         $day = $this->dayRepository->findByIdentifier(1);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        $jsonLdService->addJsonLdToPageHeader($day);
+        $jsonLd = $this->getSubject()->buildJsonLd($day, $this->request);
 
         [$hours, $minutes] = GeneralUtility::trimExplode(
             ':',
@@ -169,7 +173,7 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         self::assertSame(
             'PT' . (int)$hours . 'H' . (int)$minutes . 'M',
-            $jsonLdService->getCollectedJsonLdData()['duration'],
+            $jsonLd['duration'],
         );
     }
 
@@ -180,12 +184,11 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         $day = $this->dayRepository->findByIdentifier(1);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        $jsonLdService->addJsonLdToPageHeader($day);
+        $jsonLd = $this->getSubject()->buildJsonLd($day, $this->request);
 
         self::assertSame(
             $day->getEvent()->getEventTime()->getTimeEndAsDateTime()->format('Y-m-d\TH:i:s'),
-            $jsonLdService->getCollectedJsonLdData()['endDate'],
+            $jsonLd['endDate'],
         );
     }
 
@@ -196,12 +199,11 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         $day = $this->dayRepository->findByIdentifier(1);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        $jsonLdService->addJsonLdToPageHeader($day);
+        $jsonLd = $this->getSubject()->buildJsonLd($day, $this->request);
 
         self::assertSame(
             $day->getEvent()->getTitle(),
-            $jsonLdService->getCollectedJsonLdData()['name'],
+            $jsonLd['name'],
         );
     }
 
@@ -212,12 +214,11 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         $day = $this->dayRepository->findByIdentifier(1);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        $jsonLdService->addJsonLdToPageHeader($day);
+        $jsonLd = $this->getSubject()->buildJsonLd($day, $this->request);
 
         self::assertSame(
             $day->getEvent()->getDetailInformation(),
-            $jsonLdService->getCollectedJsonLdData()['description'],
+            $jsonLd['description'],
         );
     }
 
@@ -231,12 +232,12 @@ class JsonLdServiceTest extends FunctionalTestCase
             . '<p>New paragraph.</p>',
         );
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        (new \ReflectionMethod($jsonLdService, 'addDescriptionToData'))->invoke($jsonLdService, $event);
+        $jsonLd = [];
+        (new \ReflectionMethod(JsonLdService::class, 'addDescriptionToData'))->invokeArgs($this->getSubject(), [&$jsonLd, $event]);
 
         self::assertSame(
             "First line.\nSecond line & \"quoted\".\n\nNew paragraph.",
-            $jsonLdService->getCollectedJsonLdData()['description'],
+            $jsonLd['description'],
         );
     }
 
@@ -246,12 +247,12 @@ class JsonLdServiceTest extends FunctionalTestCase
         $event = new Event();
         $event->setDetailInformation("<p>Beginn 10&nbsp;Uhr</p>\r\n<p>&nbsp;</p>\r\n<p>Zweiter Absatz</p>");
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        (new \ReflectionMethod($jsonLdService, 'addDescriptionToData'))->invoke($jsonLdService, $event);
+        $jsonLd = [];
+        (new \ReflectionMethod(JsonLdService::class, 'addDescriptionToData'))->invokeArgs($this->getSubject(), [&$jsonLd, $event]);
 
         self::assertSame(
             "Beginn 10 Uhr\n\nZweiter Absatz",
-            $jsonLdService->getCollectedJsonLdData()['description'],
+            $jsonLd['description'],
         );
     }
 
@@ -267,12 +268,12 @@ class JsonLdServiceTest extends FunctionalTestCase
             . '<ul><li>Eins<ul><li>Eins.a</li></ul></li><li>Zwei&nbsp;Uhr</li></ul>',
         );
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        (new \ReflectionMethod($jsonLdService, 'addDescriptionToData'))->invoke($jsonLdService, $event);
+        $jsonLd = [];
+        (new \ReflectionMethod(JsonLdService::class, 'addDescriptionToData'))->invokeArgs($this->getSubject(), [&$jsonLd, $event]);
 
         self::assertSame(
             "Programm\n\nAblauf:\n\nEins\nEins.a\nZwei Uhr",
-            $jsonLdService->getCollectedJsonLdData()['description'],
+            $jsonLd['description'],
         );
     }
 
@@ -283,12 +284,11 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         $day = $this->dayRepository->findByIdentifier(1);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        $jsonLdService->addJsonLdToPageHeader($day);
+        $jsonLd = $this->getSubject()->buildJsonLd($day, $this->request);
 
         self::assertStringStartsWith(
             'http',
-            $jsonLdService->getCollectedJsonLdData()['url'],
+            $jsonLd['url'],
         );
     }
 
@@ -299,12 +299,11 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         $day = $this->dayRepository->findByIdentifier(2);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        $jsonLdService->addJsonLdToPageHeader($day);
+        $jsonLd = $this->getSubject()->buildJsonLd($day, $this->request);
 
         self::assertSame(
             'True',
-            $jsonLdService->getCollectedJsonLdData()['isAccessibleForFree'],
+            $jsonLd['isAccessibleForFree'],
         );
     }
 
@@ -315,12 +314,11 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         $day = $this->dayRepository->findByIdentifier(1);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        $jsonLdService->addJsonLdToPageHeader($day);
+        $jsonLd = $this->getSubject()->buildJsonLd($day, $this->request);
 
         self::assertSame(
             'False',
-            $jsonLdService->getCollectedJsonLdData()['isAccessibleForFree'],
+            $jsonLd['isAccessibleForFree'],
         );
     }
 
@@ -331,10 +329,9 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         $day = $this->dayRepository->findByIdentifier(1);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        $jsonLdService->addJsonLdToPageHeader($day);
+        $jsonLd = $this->getSubject()->buildJsonLd($day, $this->request);
 
-        $offer = $jsonLdService->getCollectedJsonLdData()['offers'][0];
+        $offer = $jsonLd['offers'][0];
 
         self::assertSame(
             'Offer',
@@ -357,10 +354,9 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         $day = $this->dayRepository->findByIdentifier(1);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        $jsonLdService->addJsonLdToPageHeader($day);
+        $jsonLd = $this->getSubject()->buildJsonLd($day, $this->request);
 
-        $location = $jsonLdService->getCollectedJsonLdData()['location'];
+        $location = $jsonLd['location'];
 
         self::assertSame(
             'Place',
@@ -395,10 +391,9 @@ class JsonLdServiceTest extends FunctionalTestCase
 
         $day = $this->dayRepository->findByIdentifier(1);
 
-        $jsonLdService = new JsonLdService(new TimeFactory(new DateTimeUtility()));
-        $jsonLdService->addJsonLdToPageHeader($day);
+        $jsonLd = $this->getSubject()->buildJsonLd($day, $this->request);
 
-        $organizer = $jsonLdService->getCollectedJsonLdData()['organizer'];
+        $organizer = $jsonLd['organizer'];
 
         self::assertSame(
             'Organization',
@@ -460,5 +455,13 @@ class JsonLdServiceTest extends FunctionalTestCase
         );
 
         $this->createDayRelations();
+    }
+
+    private function getSubject(): JsonLdService
+    {
+        return new JsonLdService(
+            new TimeFactory(new DateTimeUtility()),
+            GeneralUtility::makeInstance(PageRenderer::class),
+        );
     }
 }

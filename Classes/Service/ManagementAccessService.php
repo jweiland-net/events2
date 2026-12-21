@@ -25,7 +25,7 @@ use TYPO3\CMS\Core\Utility\MathUtility;
  * Contains all rules of the frontend management of events. It is used by
  * the RestrictAccessEventListener for the actions of the
  * ManagementController, by the SaveEventFinisher and the
- * PrefillForEditUsageHook of EXT:form and by the ModerationTokenViewHelper,
+ * PrefillForEditUsageEventListener of EXT:form and by the ModerationTokenViewHelper,
  * so all of them share the same rules:
  *
  * - Create and list own events: Logged-in frontend users of the configured
