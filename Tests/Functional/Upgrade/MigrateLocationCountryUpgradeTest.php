@@ -37,7 +37,6 @@ class MigrateLocationCountryUpgradeTest extends FunctionalTestCase
 
     protected array $coreExtensionsToLoad = [
         'form',
-        'install',
         'reactions',
     ];
 

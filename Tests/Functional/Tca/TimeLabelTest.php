@@ -16,7 +16,8 @@ use JWeiland\Events2\Tests\Functional\Events2Constants;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Core\Schema\Capability\TcaSchemaCapability;
+use TYPO3\CMS\Core\Schema\TcaSchemaFactory;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
@@ -60,7 +61,7 @@ class TimeLabelTest extends FunctionalTestCase
     }
 
     /**
-     * Reduced rows as built by BackendUtility::getCommonSelectFields()
+     * Reduced rows containing the label fields of the Schema API only
      * without label_alt, e.g. for items of the core generated l10n_parent
      * select field in FormEngine.
      */
@@ -92,6 +93,19 @@ class TimeLabelTest extends FunctionalTestCase
                 ': Wednesday',
             ],
         ];
+    }
+
+    /**
+     * Fields of label and label_alt like the core selects them for the label of records
+     *
+     * @return list<string>
+     */
+    private function getLabelFieldNames(): array
+    {
+        return $this->get(TcaSchemaFactory::class)
+            ->get('tx_events2_domain_model_time')
+            ->getCapability(TcaSchemaCapability::Label)
+            ->getAllLabelFieldNames();
     }
 
     /**
@@ -175,11 +189,7 @@ class TimeLabelTest extends FunctionalTestCase
     #[Test]
     public function commonSelectFieldsContainFieldsRequiredForLabel(): void
     {
-        $fields = GeneralUtility::trimExplode(
-            ',',
-            BackendUtility::getCommonSelectFields('tx_events2_domain_model_time'),
-            true,
-        );
+        $fields = $this->getLabelFieldNames();
 
         foreach (['time_begin', 'time_end', 'type', 'weekday'] as $field) {
             self::assertContains($field, $fields);
@@ -192,7 +202,7 @@ class TimeLabelTest extends FunctionalTestCase
         $row = BackendUtility::getRecord(
             'tx_events2_domain_model_time',
             32,
-            BackendUtility::getCommonSelectFields('tx_events2_domain_model_time'),
+            implode(',', ['uid', 'pid', ...$this->getLabelFieldNames()]),
         );
 
         self::assertSame(

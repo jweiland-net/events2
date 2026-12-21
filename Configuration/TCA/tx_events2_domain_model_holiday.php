@@ -25,7 +25,6 @@ return [
             'starttime' => 'starttime',
             'endtime' => 'endtime',
         ],
-        'searchFields' => 'title',
         'typeicon_classes' => [
             'default' => 'ext-events2-record-holiday',
         ],

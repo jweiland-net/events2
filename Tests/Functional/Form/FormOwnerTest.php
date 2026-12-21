@@ -11,22 +11,24 @@ declare(strict_types=1);
 
 namespace JWeiland\Events2\Tests\Functional\Form;
 
+use JWeiland\Events2\EventListener\Form\RemainingLettersEventListener;
 use JWeiland\Events2\Form\FormOwner;
-use JWeiland\Events2\Hook\Form\RemainingLettersHook;
-use JWeiland\Events2\Tests\Functional\Fixtures\Classes\ForeignRichTextEditorHook;
+use JWeiland\Events2\Tests\Functional\Fixtures\Classes\ForeignRichTextEditorEventListener;
 use PHPUnit\Framework\Attributes\Test;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use TYPO3\CMS\Core\EventDispatcher\ListenerProvider;
 use TYPO3\CMS\Extbase\Mvc\Request;
 use TYPO3\CMS\Form\Domain\Model\FormDefinition;
 use TYPO3\CMS\Form\Domain\Model\FormElements\FormElementInterface;
 use TYPO3\CMS\Form\Domain\Model\FormElements\GenericFormElement;
 use TYPO3\CMS\Form\Domain\Model\FormElements\Page;
 use TYPO3\CMS\Form\Domain\Runtime\FormRuntime;
+use TYPO3\CMS\Form\Event\BeforeRenderableIsRenderedEvent;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 /**
- * The hooks of EXT:form are called for all forms of the installation. The
- * hooks of events2 must act on forms of events2 only.
+ * The events of EXT:form are dispatched for all forms of the installation. The
+ * event listeners of events2 must act on forms of events2 only.
  */
 class FormOwnerTest extends FunctionalTestCase
 {
@@ -44,8 +46,12 @@ class FormOwnerTest extends FunctionalTestCase
     {
         parent::setUp();
 
-        $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/form']['beforeRendering'][1763600000]
-            = ForeignRichTextEditorHook::class;
+        // Test fixtures are not auto-registered by #[AsEventListener]
+        $this->getContainer()->set(ForeignRichTextEditorEventListener::class, new ForeignRichTextEditorEventListener());
+        $this->get(ListenerProvider::class)->addListener(
+            BeforeRenderableIsRenderedEvent::class,
+            ForeignRichTextEditorEventListener::class,
+        );
     }
 
     #[Test]
@@ -56,17 +62,17 @@ class FormOwnerTest extends FunctionalTestCase
         $this->renderForm($formDefinition);
 
         self::assertSame(['data-events2-rich-text'], $this->getRichTextAttributes($formDefinition));
-        self::assertArrayHasKey(RemainingLettersHook::DATA_ATTRIBUTE, $this->getAttributes($formDefinition, 'short-description'));
+        self::assertArrayHasKey(RemainingLettersEventListener::DATA_ATTRIBUTE, $this->getAttributes($formDefinition, 'short-description'));
     }
 
     #[Test]
     public function formOfOtherExtensionGetsItsOwnRichTextEditorOnly(): void
     {
-        $formDefinition = $this->buildFormDefinition(ForeignRichTextEditorHook::OWNER);
+        $formDefinition = $this->buildFormDefinition(ForeignRichTextEditorEventListener::OWNER);
 
         $this->renderForm($formDefinition);
 
-        self::assertSame([ForeignRichTextEditorHook::DATA_ATTRIBUTE], $this->getRichTextAttributes($formDefinition));
+        self::assertSame([ForeignRichTextEditorEventListener::DATA_ATTRIBUTE], $this->getRichTextAttributes($formDefinition));
         self::assertSame(['maxlength' => 255], $this->getAttributes($formDefinition, 'short-description'));
     }
 
@@ -82,7 +88,7 @@ class FormOwnerTest extends FunctionalTestCase
     }
 
     /**
-     * Calls all registered "beforeRendering" hooks for each element like FormRuntime does
+     * Dispatches BeforeRenderableIsRenderedEvent for each element like FormRuntime does
      */
     private function renderForm(FormDefinition $formDefinition): void
     {
@@ -90,13 +96,9 @@ class FormOwnerTest extends FunctionalTestCase
         $formRuntime->method('getFormDefinition')->willReturn($formDefinition);
         $formRuntime->method('getRequest')->willReturn($this->createMock(Request::class));
 
+        $eventDispatcher = $this->get(EventDispatcherInterface::class);
         foreach ($formDefinition->getRenderablesRecursively() as $renderable) {
-            foreach ($GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['ext/form']['beforeRendering'] ?? [] as $className) {
-                $hook = GeneralUtility::makeInstance($className);
-                if (method_exists($hook, 'beforeRendering')) {
-                    $hook->beforeRendering($formRuntime, $renderable);
-                }
-            }
+            $eventDispatcher->dispatch(new BeforeRenderableIsRenderedEvent($renderable, $formRuntime));
         }
     }
 

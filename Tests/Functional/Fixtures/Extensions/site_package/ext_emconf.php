@@ -17,10 +17,10 @@ $EM_CONF[$_EXTKEY] = [
     'author_company' => 'jweiland.net',
     'author_email' => 'projects@jweiland.net',
     'state' => 'stable',
-    'version' => '13.0.0',
+    'version' => '1.0.0',
     'constraints' => [
         'depends' => [
-            'typo3' => '13.0.0',
+            'typo3' => '14.3.0-14.3.99',
         ],
         'conflicts' => [],
         'suggests' => [],

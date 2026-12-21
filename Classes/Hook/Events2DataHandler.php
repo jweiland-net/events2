@@ -83,19 +83,15 @@ readonly class Events2DataHandler
      * As a result, the copied event would not receive a clean and valid set of day
      * records pointing to its own UID.
      *
-     * Ideally, the "days" field would be excluded before TYPO3 starts copying the
-     * record. DataHandler::copyRecord() supports this via its excludeFields argument.
-     * However, the core command processing calls copyRecord() with a hard-coded empty
-     * exclude field list. The same applies to the override values argument, which is
-     * also passed as an empty array and therefore cannot be used from the outside in
-     * this situation.
+     * The core command processing calls DataHandler::copyRecord() with empty
+     * override values, which can not be changed from the outside.
      *
      * To work around this limitation, this hook intercepts copy commands for event
-     * records, performs the copy operation manually and passes "days" as excluded
-     * field to DataHandler::copyRecord(). After the event record was copied
-     * successfully, the day relations are generated explicitly for the newly created
-     * event record. Finally, the command is marked as processed so TYPO3 does not run
-     * its default copy handling again.
+     * records and performs the copy operation manually with the override value 0
+     * for "days", so DataHandler::copyRecord() does not copy the day records. After
+     * the event record was copied successfully, the day relations are generated
+     * explicitly for the newly created event record. Finally, the command is marked
+     * as processed so TYPO3 does not run its default copy handling again.
      */
     public function processCmdmap(
         string $command,
@@ -119,12 +115,10 @@ readonly class Events2DataHandler
 
         $dataHandler->copyRecord(
             $table,
-            $id,
-            $target,
+            (int)$id,
+            (int)$target,
             true,
-            [],
-            'days',
-            0,
+            ['days' => 0],
             $ignoreLocalization,
         );
 

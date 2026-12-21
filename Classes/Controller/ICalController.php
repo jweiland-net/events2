@@ -39,7 +39,7 @@ class ICalController extends ActionController
         if ($day instanceof Day) {
             return $this->downloadHelper->forceDownloadFile(
                 null,
-                $this->iCalendarHelper->buildICalExport($day),
+                $this->iCalendarHelper->buildICalExport($day, $this->request),
                 true,
                 $this->iCalendarHelper->getEventUid($day) . '.ics',
             );

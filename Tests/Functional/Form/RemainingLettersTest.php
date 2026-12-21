@@ -11,15 +11,14 @@ declare(strict_types=1);
 
 namespace JWeiland\Events2\Tests\Functional\Form;
 
-use JWeiland\Events2\Hook\Form\RemainingLettersHook;
+use JWeiland\Events2\EventListener\Form\RemainingLettersEventListener;
 use JWeiland\Events2\Tests\Functional\Events2Constants;
 use JWeiland\Events2\Tests\Functional\Traits\CacheHashTrait;
 use JWeiland\Events2\Tests\Functional\Traits\CreatePostStreamBodyTrait;
+use JWeiland\Events2\Tests\Functional\Traits\FormStateTrait;
 use JWeiland\Events2\Tests\Functional\Traits\SiteBasedTestTrait;
 use PHPUnit\Framework\Attributes\Test;
-use TYPO3\CMS\Core\Crypto\HashService;
 use TYPO3\CMS\Form\Domain\Runtime\FormState;
-use TYPO3\CMS\Form\Security\HashScope;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequest;
 use TYPO3\TestingFramework\Core\Functional\Framework\Frontend\InternalRequestContext;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
@@ -33,6 +32,7 @@ class RemainingLettersTest extends FunctionalTestCase
 {
     use CacheHashTrait;
     use CreatePostStreamBodyTrait;
+    use FormStateTrait;
     use SiteBasedTestTrait;
 
     protected const LANGUAGE_PRESETS = [
@@ -96,7 +96,7 @@ class RemainingLettersTest extends FunctionalTestCase
         $content = $this->renderPage([]);
 
         self::assertStringContainsString('choose-event-type', $content);
-        self::assertStringNotContainsString(RemainingLettersHook::DATA_ATTRIBUTE, $content);
+        self::assertStringNotContainsString(RemainingLettersEventListener::DATA_ATTRIBUTE, $content);
         self::assertStringNotContainsString('remaining-letters.js', $content);
     }
 
@@ -106,7 +106,7 @@ class RemainingLettersTest extends FunctionalTestCase
         $content = $this->renderPage($this->buildBodyOfFirstPage());
 
         self::assertMatchesRegularExpression(
-            '#<textarea[^>]*' . RemainingLettersHook::DATA_ATTRIBUTE . '="%s characters left"[^>]*maxlength="255"|<textarea[^>]*maxlength="255"[^>]*' . RemainingLettersHook::DATA_ATTRIBUTE . '="%s characters left"#',
+            '#<textarea[^>]*' . RemainingLettersEventListener::DATA_ATTRIBUTE . '="%s characters left"[^>]*maxlength="255"|<textarea[^>]*maxlength="255"[^>]*' . RemainingLettersEventListener::DATA_ATTRIBUTE . '="%s characters left"#',
             $content,
         );
         self::assertStringContainsString('"' . self::MODULE . '":', $content);
@@ -122,16 +122,15 @@ class RemainingLettersTest extends FunctionalTestCase
     {
         $formState = new FormState();
         $formState->setLastDisplayedPageIndex(0);
+        $formState->setHoneypotName(0, 'honeypot-of-first-page');
 
         return [
             'tx_events2_management' => [
                 'newEvent' => [
-                    '__state' => $this->get(HashService::class)->appendHmac(
-                        base64_encode(serialize($formState)),
-                        HashScope::FormState->prefix(),
-                    ),
+                    '__state' => $this->signFormState($formState),
                     '__currentPage' => '1',
                     'choose-event-type' => 'single',
+                    'honeypot-of-first-page' => '',
                 ],
             ],
         ];

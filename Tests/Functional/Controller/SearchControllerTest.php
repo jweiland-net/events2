@@ -72,6 +72,21 @@ class SearchControllerTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function showWillPassPageIdToJavaScript(): void
+    {
+        $content = (string)$this->executeFrontendSubRequest(
+            (new InternalRequest())
+                ->withPageId(Events2Constants::PAGE_SEARCH_FORM),
+        )->getBody();
+
+        self::assertSame(1, preg_match('/class="events2DataElement" data-variables="([^"]+)"/', $content, $matches));
+        self::assertSame(
+            Events2Constants::PAGE_SEARCH_FORM,
+            json_decode(html_entity_decode($matches[1]), true, 512, JSON_THROW_ON_ERROR)['siteId'],
+        );
+    }
+
+    #[Test]
     public function showWillShowSearchForm(): void
     {
         $content = (string)$this->executeFrontendSubRequest(

@@ -16,7 +16,7 @@ use JWeiland\Events2\Domain\Repository\UserRepository;
 use JWeiland\Events2\Domain\Traits\Typo3PropertiesTrait;
 use JWeiland\Events2\Utility\DateTimeUtility;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Extbase\Annotation as Extbase;
+use TYPO3\CMS\Extbase\Attribute as Extbase;
 use TYPO3\CMS\Extbase\Domain\Model\FileReference;
 use TYPO3\CMS\Extbase\DomainObject\AbstractEntity;
 use TYPO3\CMS\Extbase\Persistence\ObjectStorage;
@@ -32,15 +32,15 @@ class Event extends AbstractEntity
 
     protected bool $topOfList = false;
 
-    #[Extbase\Validate(['validator' => 'NotEmpty'])]
+    #[Extbase\Validate(validator: 'NotEmpty')]
     protected string $title = '';
 
     protected string $pathSegment = '';
 
-    #[Extbase\Validate(['validator' => 'NotEmpty'])]
+    #[Extbase\Validate(validator: 'NotEmpty')]
     protected ?\DateTimeImmutable $eventBegin = null;
 
-    #[Extbase\ORM\Cascade(['value' => 'remove'])]
+    #[Extbase\ORM\Cascade('remove')]
     protected ?Time $eventTime = null;
 
     protected ?\DateTimeImmutable $eventEnd = null;
@@ -50,7 +50,7 @@ class Event extends AbstractEntity
     /**
      * @var ObjectStorage<Time>
      */
-    #[Extbase\ORM\Cascade(['value' => 'remove'])]
+    #[Extbase\ORM\Cascade('remove')]
     #[Extbase\ORM\Lazy]
     protected ObjectStorage $multipleTimes;
 
@@ -61,7 +61,7 @@ class Event extends AbstractEntity
     /**
      * @var ObjectStorage<Time>
      */
-    #[Extbase\ORM\Cascade(['value' => 'remove'])]
+    #[Extbase\ORM\Cascade('remove')]
     #[Extbase\ORM\Lazy]
     protected ObjectStorage $differentTimes;
 
@@ -74,7 +74,7 @@ class Event extends AbstractEntity
     /**
      * @var ObjectStorage<Exception>
      */
-    #[Extbase\ORM\Cascade(['value' => 'remove'])]
+    #[Extbase\ORM\Cascade('remove')]
     #[Extbase\ORM\Lazy]
     protected ObjectStorage $exceptions;
 
@@ -86,7 +86,7 @@ class Event extends AbstractEntity
 
     protected bool $freeEntry = false;
 
-    #[Extbase\ORM\Cascade(['value' => 'remove'])]
+    #[Extbase\ORM\Cascade('remove')]
     protected ?Link $ticketLink = null;
 
     /**
@@ -98,7 +98,7 @@ class Event extends AbstractEntity
     /**
      * @var ObjectStorage<Day>
      */
-    #[Extbase\ORM\Cascade(['value' => 'remove'])]
+    #[Extbase\ORM\Cascade('remove')]
     #[Extbase\ORM\Lazy]
     protected ObjectStorage $days;
 
@@ -113,17 +113,17 @@ class Event extends AbstractEntity
     /**
      * @var ObjectStorage<FileReference>
      */
-    #[Extbase\ORM\Cascade(['value' => 'remove'])]
+    #[Extbase\ORM\Cascade('remove')]
     #[Extbase\ORM\Lazy]
     protected ObjectStorage $images;
 
-    #[Extbase\ORM\Cascade(['value' => 'remove'])]
+    #[Extbase\ORM\Cascade('remove')]
     protected ?Link $videoLink = null;
 
     /**
      * @var ObjectStorage<Link>
      */
-    #[Extbase\ORM\Cascade(['value' => 'remove'])]
+    #[Extbase\ORM\Cascade('remove')]
     #[Extbase\ORM\Lazy]
     protected ObjectStorage $downloadLinks;
 

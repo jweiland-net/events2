@@ -28,6 +28,7 @@
 		"source": "https://github.com/jweiland-net/events2"
 	},
 	"require": {
+		"php": "^8.2",
 		"ext-dom": "*",
 		"ext-libxml": "*",
 		"typo3/cms-core": "^14.3",
@@ -38,7 +39,6 @@
 		"ergebnis/composer-normalize": "^2.44",
 		"symfony/dependency-injection": "!=7.3.4",
 		"typo3/cms-fluid-styled-content": "^14.3",
-		"typo3/cms-install": "^14.3",
 		"typo3/cms-rte-ckeditor": "^14.3",
 		"typo3/cms-workspaces": "^14.3",
 		"typo3/coding-standards": "^0.8",
@@ -74,7 +74,11 @@
 	},
 	"extra": {
 		"typo3/cms": {
+			"Package": {
+				"providesPackages": {}
+			},
 			"extension-key": "events2",
+			"version": "13.0.0",
 			"web-dir": ".Build/web"
 		}
 	}

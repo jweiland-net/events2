@@ -134,14 +134,7 @@ class TeaserLengthTest extends FunctionalTestCase
     private function buildRequest(): ServerRequest
     {
         $frontendTypoScript = new FrontendTypoScript(new RootNode(), [], [], []);
-        $frontendTypoScript->setSetupArray([
-            'plugin.' => [
-                'tx_form.' => ['settings.' => ['yamlConfigurations.' => [
-                    '10' => 'EXT:form/Configuration/Yaml/FormSetup.yaml',
-                    '1661247670' => 'EXT:events2/Configuration/Form/OverrideFormSettings.yaml',
-                ]]],
-            ],
-        ]);
+        $frontendTypoScript->setSetupArray([]);
 
         return (new ServerRequest('https://www.example.com/'))
             ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE)

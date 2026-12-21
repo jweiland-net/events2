@@ -25,7 +25,6 @@ return [
             'starttime' => 'starttime',
             'endtime' => 'endtime',
         ],
-        'searchFields' => 'organizer',
         'typeicon_classes' => [
             'default' => 'ext-events2-record-organizer',
         ],

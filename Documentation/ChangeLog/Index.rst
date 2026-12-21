@@ -7,6 +7,41 @@
 ChangeLog
 =========
 
+Version 13.0.0
+==============
+
+*   [!!!][TASK] Support TYPO3 14.3 LTS only. EXT:form is a required
+    dependency now. See :ref:`upgrade-13-0-0`.
+*   [TASK] Declare the version and `providesPackages` of the extension in
+    :file:`composer.json`, as :file:`ext_emconf.php` is deprecated since
+    TYPO3 14.2.
+*   [!!!][TASK] Move :file:`OverrideFormSettings.yaml` to the auto-discovered
+    form set :file:`Configuration/Form/Events2/config.yaml`
+    (`jweiland/events2`). The TypoScript registration is removed.
+*   [!!!][BUGFIX] Replace the hooks of EXT:form, which were removed with
+    TYPO3 14, with PSR-14 event listeners. The categories, the prefill of
+    edited events, the rich text editor and the counter of remaining
+    letters of the event form work again.
+*   [!!!][BUGFIX] Read the frontend user of :php:`UserSession` from the
+    given request. Each frontend request failed with TYPO3 14.
+*   [!!!][BUGFIX] Send the activation mail with :php:`MailerInterface`.
+    :php:`InjectMailMessageTrait` is removed.
+*   [BUGFIX] Copy events in backend with the API of :php:`DataHandler` of
+    TYPO3 14.
+*   [BUGFIX] Store images of the XML import with the FAL API.
+*   [BUGFIX] Read the record type of rich text elements with the Schema
+    API.
+*   [BUGFIX] Read the page ID of the search form from
+    :php:`PageInformation`.
+*   [!!!][TASK] Build JSON-LD and the iCal export with the given request.
+    :php:`JsonLdService::getCollectedJsonLdData()` is replaced by
+    :php:`JsonLdService::buildJsonLd()`.
+*   [TASK] Migrate the TCA to TYPO3 14: FlexForms of plugins are passed to
+    :php:`registerPlugin()` and `searchFields` is replaced by
+    `searchable`.
+*   [TASK] Use the Extbase attributes, the upgrade wizard API and the System
+    Resource API of TYPO3 14.
+
 Version 12.0.5
 ==============
 

@@ -87,10 +87,25 @@ class SaveEventFinisherAccessTest extends FunctionalTestCase
             ],
         ]);
 
-        $this->expectException(FinisherException::class);
-        $this->expectExceptionCode(1762950001);
+        // Since TYPO3 14 AbstractFinisher::execute() catches the FinisherException and renders an error
+        // message instead. So the access check of SaveEventFinisher itself is called here.
+        (new \ReflectionProperty(SaveEventFinisher::class, 'finisherContext'))->setValue(
+            $this->subject,
+            new FinisherContext(self::createStub(FormRuntime::class), $this->buildRequest()),
+        );
 
-        $this->subject->execute(new FinisherContext(self::createStub(FormRuntime::class), $this->buildRequest()));
+        try {
+            (new \ReflectionMethod(SaveEventFinisher::class, 'executeInternal'))->invoke($this->subject);
+            self::fail('SaveEventFinisher stored an event of an anonymous visitor');
+        } catch (FinisherException $finisherException) {
+            self::assertSame(1762950001, $finisherException->getCode());
+        }
+
+        self::assertSame(
+            0,
+            $this->getConnectionPool()->getConnectionForTable('tx_events2_domain_model_event')
+                ->count('*', 'tx_events2_domain_model_event', []),
+        );
     }
 
     #[Test]

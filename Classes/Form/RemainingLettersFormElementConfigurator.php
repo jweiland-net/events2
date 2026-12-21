@@ -18,7 +18,7 @@ namespace JWeiland\Events2\Form;
  * RemainingLetters/Textarea.html of the partial root path of the form,
  * which loads the JavaScript module of the counter. Rich text elements are
  * skipped, as the editor replaces the textarea. Values of the form
- * definition are kept. RemainingLettersHook adds the label of the counter
+ * definition are kept. RemainingLettersEventListener adds the label of the counter
  * while rendering.
  */
 readonly class RemainingLettersFormElementConfigurator

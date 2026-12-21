@@ -25,8 +25,6 @@ use JWeiland\Events2\Domain\Repository\LocationRepository;
 use JWeiland\Events2\Domain\Repository\OrganizerRepository;
 use JWeiland\Events2\Helper\PathSegmentHelper;
 use JWeiland\Events2\Utility\DateTimeUtility;
-use TYPO3\CMS\Core\Charset\CharsetConverter;
-use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Messaging\FlashMessage;
 use TYPO3\CMS\Core\Messaging\FlashMessageService;
@@ -501,43 +499,23 @@ class XmlImporter
             return;
         }
 
-        if (!is_array($eventRecord['images'])) {
+        if (!is_array($eventRecord['images']) || $eventRecord['images'] === []) {
             return;
         }
 
         $resourceFactory = GeneralUtility::makeInstance(ResourceFactory::class);
         $images = new ObjectStorage();
-        /** @var CharsetConverter $csConverter */
-        $csConverter = GeneralUtility::makeInstance(CharsetConverter::class);
+        $targetFolder = $this->getImageFolder();
         foreach ($eventRecord['images'] as $image) {
             // we try to keep the original structure from origin server to prevent duplicate filenames
-            $filePath = parse_url($image['url'], PHP_URL_PATH);
-            $fileParts = GeneralUtility::split_fileref($filePath);
-            $filename = $csConverter->specCharsToASCII(
-                'utf-8',
-                rawurldecode($fileParts['file']),
+            $filePath = (string)parse_url($image['url'], PHP_URL_PATH);
+            $filename = $targetFolder->getStorage()->sanitizeFileName(
+                rawurldecode(GeneralUtility::split_fileref($filePath)['file']),
+                $targetFolder,
             );
 
-            /** @var Folder $rootFolder */
-            $rootFolder = $this->file->getParentFolder();
-            $relativeTargetDirectoryPath = sprintf(
-                'Images/%d/%d/%d/%s',
-                $this->today->format('Y'),
-                $this->today->format('m'),
-                $this->today->format('d'),
-                $this->today->format('His'),
-            );
-            $targetDirectoryPath = Environment::getPublicPath() . '/' . $rootFolder->getPublicUrl() . $relativeTargetDirectoryPath;
-            GeneralUtility::mkdir_deep($targetDirectoryPath);
-
-            $targetFolder = $resourceFactory->getFolderObjectFromCombinedIdentifier(
-                $rootFolder->getCombinedIdentifier() . $relativeTargetDirectoryPath,
-            );
-            if ($targetFolder->hasFile($filename)) {
-                $file = $resourceFactory->retrieveFileOrFolderObject(
-                    $targetFolder->getCombinedIdentifier() . $filename,
-                );
-            } else {
+            $file = $targetFolder->getFile($filename);
+            if ($file === null) {
                 $file = $targetFolder->createFile($filename);
                 $imageContent = GeneralUtility::getUrl($image['url']);
                 if (is_string($imageContent)) {
@@ -565,6 +543,29 @@ class XmlImporter
         }
 
         $event->setImages($images);
+    }
+
+    /**
+     * Images are stored in a folder of the current date next to the import file.
+     * The folder is created with FAL, so it works with all drivers and non-public storages.
+     */
+    private function getImageFolder(): Folder
+    {
+        /** @var Folder $importFolder */
+        $importFolder = $this->file->getParentFolder();
+        $relativeImageFolderPath = sprintf(
+            'Images/%s/%s/%s/%s',
+            $this->today->format('Y'),
+            $this->today->format('m'),
+            $this->today->format('d'),
+            $this->today->format('His'),
+        );
+
+        if ($importFolder->hasFolder($relativeImageFolderPath)) {
+            return $importFolder->getSubfolder($relativeImageFolderPath);
+        }
+
+        return $importFolder->createFolder($relativeImageFolderPath);
     }
 
     public function setStoragePid(int $storagePid): void

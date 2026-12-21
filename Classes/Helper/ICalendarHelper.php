@@ -16,8 +16,9 @@ use JWeiland\Events2\Domain\Model\Day;
 use JWeiland\Events2\Domain\Model\Time;
 use JWeiland\Events2\Event\PostProcessICalRowsForICalDownloadEvent;
 use JWeiland\Events2\Utility\DateTimeUtility;
+use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\EventDispatcher\EventDispatcher;
-use TYPO3\CMS\Core\Utility\GeneralUtility;
+use TYPO3\CMS\Core\Http\NormalizedParams;
 
 /**
  * Helper class to build an ical export
@@ -42,12 +43,12 @@ class ICalendarHelper
         protected readonly EventDispatcher $eventDispatcher,
     ) {}
 
-    public function buildICalExport(Day $day): string
+    public function buildICalExport(Day $day, ServerRequestInterface $request): string
     {
         $iCalRows = [];
         $this->addICalHeader($iCalRows);
         $this->addICalVersion($iCalRows);
-        $this->addICalProdId($iCalRows);
+        $this->addICalProdId($iCalRows, $request);
 
         $this->addICalEvent($iCalRows, $day);
 
@@ -66,9 +67,14 @@ class ICalendarHelper
         $iCal[] = 'VERSION:' . $this->iCalVersion;
     }
 
-    protected function addICalProdId(array &$iCal): void
+    protected function addICalProdId(array &$iCal, ServerRequestInterface $request): void
     {
-        $iCal[] = 'PRODID:' . GeneralUtility::getIndpEnv('TYPO3_SITE_URL');
+        $normalizedParams = $request->getAttribute('normalizedParams');
+        if (!$normalizedParams instanceof NormalizedParams) {
+            $normalizedParams = NormalizedParams::createFromRequest($request);
+        }
+
+        $iCal[] = 'PRODID:' . $normalizedParams->getSiteUrl();
     }
 
     protected function addICalFooter(array &$iCal): void

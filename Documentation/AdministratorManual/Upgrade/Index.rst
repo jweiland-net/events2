@@ -23,6 +23,104 @@ Update to version 13.0.0
 This version supports TYPO3 14.3 LTS only. EXT:form is a required
 dependency now.
 
+..  _upgrade-13-0-0-form-set:
+
+Form set of events2 is auto-discovered
+--------------------------------------
+
+The form setup :file:`EXT:events2/Configuration/Form/OverrideFormSettings.yaml`
+has been moved to the form set
+:file:`EXT:events2/Configuration/Form/Events2/config.yaml` with the name
+`jweiland/events2`. EXT:form of TYPO3 14 loads it automatically for the
+frontend and the backend. The TypoScript registration
+:typoscript:`plugin.tx_form.settings.yamlConfigurations.1661247670` has been
+removed, because it is deprecated since TYPO3 14.2.
+
+If you have registered :file:`OverrideFormSettings.yaml` in your own
+TypoScript or YAML files, remove this registration. If you need to load
+the form configuration of events2 in a different order, create your own
+form set with a higher `priority` than `200`. A form set can be disabled
+with :php:`$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['form']['disabledSets'][] = 'jweiland/events2';`,
+but then the event form does not work anymore.
+
+..  _upgrade-13-0-0-mail:
+
+Activation mail is sent with the mailer of TYPO3
+------------------------------------------------
+
+TYPO3 14 has removed :php:`MailMessage::send()`. The
+:php:`ManagementController` sends the mail about an activated event with
+:php:`TYPO3\CMS\Core\Mail\MailerInterface` now and creates a new
+:php:`MailMessage` for each mail. The trait
+:php:`JWeiland\Events2\Traits\InjectMailMessageTrait` has been removed. If
+you have extended :php:`ManagementController`, inject
+:php:`MailerInterface` instead. :php:`ManagementController::sendMail()`
+returns nothing anymore.
+
+..  _upgrade-13-0-0-json-ld:
+
+JsonLdService works with the given request
+------------------------------------------
+
+:php:`JWeiland\Events2\Service\JsonLdService` does not collect the data of
+JSON-LD in a property anymore and reads the URLs from the given request
+instead of the global request. If you call the service in your own code,
+adapt the calls:
+
+*   :php:`addJsonLdToPageHeader(Day $day, ServerRequestInterface $request)`
+    needs the current request as second argument.
+*   :php:`getCollectedJsonLdData()` has been removed. Use
+    :php:`buildJsonLd(Day $day, ServerRequestInterface $request)`, which
+    returns the data of JSON-LD.
+*   All protected methods :php:`add*ToData()` get the data as first argument
+    by reference. The methods, which build URLs, and
+    :php:`getAbsoluteUrl()` and :php:`getUrlFromParameter()` get the
+    request as additional argument.
+
+..  _upgrade-13-0-0-ical:
+
+iCal export works with the given request
+----------------------------------------
+
+:php:`JWeiland\Events2\Helper\ICalendarHelper::buildICalExport()` needs the
+current request as second argument now. The site URL of `PRODID` is read
+from this request instead of :php:`GeneralUtility::getIndpEnv()`. If you
+call the method in your own code, pass the request.
+
+..  _upgrade-13-0-0-form-events:
+
+Hooks of EXT:form are PSR-14 event listeners
+--------------------------------------------
+
+TYPO3 14 has removed the hooks :php:`initializeFormElement`,
+:php:`afterBuildingFinished` and :php:`beforeRendering` of EXT:form without
+a deprecation. events2 uses the PSR-14 events of EXT:form instead. The hook
+classes have been moved and renamed. They are registered with the attribute
+:php:`#[AsEventListener]` and have the method :php:`__invoke()` as entry
+point. The entries in :file:`ext_localconf.php` and the public services in
+:file:`Services.yaml` have been removed.
+
+*   :php:`JWeiland\Events2\Hook\Form\PrefillCategoriesHook` is
+    :php:`JWeiland\Events2\EventListener\Form\PrefillCategoriesEventListener`
+    now and listens to :php:`BeforeRenderableIsAddedToFormEvent`.
+*   :php:`JWeiland\Events2\Hook\Form\PrefillForEditUsageHook` is
+    :php:`JWeiland\Events2\EventListener\Form\PrefillForEditUsageEventListener`
+    now and listens to :php:`AfterFormIsBuiltEvent`.
+*   :php:`JWeiland\Events2\Hook\Form\RichTextEditorHook` is
+    :php:`JWeiland\Events2\EventListener\Form\RichTextEditorEventListener`
+    now and listens to :php:`BeforeRenderableIsRenderedEvent`.
+*   :php:`JWeiland\Events2\Hook\Form\RemainingLettersHook` is
+    :php:`JWeiland\Events2\EventListener\Form\RemainingLettersEventListener`
+    now and listens to :php:`BeforeRenderableIsRenderedEvent`.
+
+:php:`PrefillForEditUsageEventListener` is called once for the whole form
+and not once per form element anymore. It reads the request from the form
+definition (:php:`FormDefinition::getRequest()`) instead of the global
+request. If the form has no request, nothing is prefilled.
+
+If you have called or extended one of the hook classes, adapt your code to
+the new class names and the new method signatures.
+
 ..  _upgrade-12-0-1:
 
 Update to version 12.0.1
@@ -1087,7 +1185,7 @@ injection:
     :php:`JWeiland\Events2\Service\RichTextService`,
     :php:`JWeiland\Events2\Service\Record\EventRecordService`,
     :php:`JWeiland\Events2\Service\DayGeneratorService` and
-    :php:`JWeiland\Events2\Hook\Form\PrefillCategoriesHook`: The
+    :php:`JWeiland\Events2\EventListener\Form\PrefillCategoriesEventListener`: The
     :php:`TcaSchemaFactory` of TYPO3 as last argument. These classes read
     the TCA with the TCA Schema API instead of :php:`$GLOBALS['TCA']`.
 *   :php:`JWeiland\Events2\Command\RebuildCommand`: The runtime cache
