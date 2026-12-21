@@ -7,6 +7,14 @@
 ChangeLog
 =========
 
+Version 12.0.5
+==============
+
+*   [BUGFIX] Do not require categories in the AJAX request of the calendar.
+    If no categories are selected in the calendar plugin, the middleware
+    answered with 400 Bad Request and no days were highlighted in the mini
+    calendar.
+
 Version 12.0.4
 ==============
 
