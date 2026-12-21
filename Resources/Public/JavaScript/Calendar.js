@@ -44,7 +44,7 @@ function Events2Calendar ($element, environment) {
     let additionalParameters = {
       'month': month + 1,
       'year': year,
-      'categories': categories,
+      'categories': categories || '',
       'storagePages': storagePages
     };
 
