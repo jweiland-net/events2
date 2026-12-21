@@ -37,6 +37,7 @@ class JsonLdServiceTest extends FunctionalTestCase
     protected DayRepository $dayRepository;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

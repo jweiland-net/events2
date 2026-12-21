@@ -35,6 +35,7 @@ class RebuildCommandTest extends FunctionalTestCase
     private int $eventUid = 0;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

@@ -55,6 +55,7 @@ class EventRecordBuilderTest extends FunctionalTestCase
     ];
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

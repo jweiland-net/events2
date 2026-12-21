@@ -47,6 +47,7 @@ class XmlImporterTest extends FunctionalTestCase
     protected PathSegmentHelper $pathSegmentHelper;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

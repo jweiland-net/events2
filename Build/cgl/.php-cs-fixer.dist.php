@@ -27,8 +27,8 @@ return (new Config())
     ->setFinder(
         (new Finder())
             ->in(__DIR__ . '/../../')
-            ->exclude(__DIR__ . '/../../.Build')
-            ->exclude(__DIR__ . '/../../var')
+            // Relative to in(). var/ contains the caches of the functional tests.
+            ->exclude(['.Build', 'var'])
             // Code snippets of the documentation belong to other packages
             ->notPath('/^Documentation\//')
     )

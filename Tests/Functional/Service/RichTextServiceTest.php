@@ -26,6 +26,7 @@ class RichTextServiceTest extends FunctionalTestCase
     use InsertEventTrait;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
         'rte_ckeditor',
     ];

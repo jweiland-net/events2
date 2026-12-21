@@ -31,6 +31,7 @@ class TimeFactoryTest extends FunctionalTestCase
     protected TimeFactory $subject;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

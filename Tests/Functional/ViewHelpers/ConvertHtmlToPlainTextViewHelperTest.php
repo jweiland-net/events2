@@ -23,6 +23,7 @@ use TYPO3Fluid\Fluid\View\TemplateView;
 class ConvertHtmlToPlainTextViewHelperTest extends FunctionalTestCase
 {
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

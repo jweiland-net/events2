@@ -23,6 +23,7 @@ use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 class IconsTest extends FunctionalTestCase
 {
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

@@ -41,6 +41,7 @@ class DayRecordBuilderServiceTest extends FunctionalTestCase
     protected TimeService|MockObject $timeServiceMock;
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 

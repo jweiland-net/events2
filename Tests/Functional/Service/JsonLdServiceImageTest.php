@@ -36,6 +36,7 @@ class JsonLdServiceImageTest extends FunctionalTestCase
     private const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
     protected array $coreExtensionsToLoad = [
+        'form',
         'reactions',
     ];
 
